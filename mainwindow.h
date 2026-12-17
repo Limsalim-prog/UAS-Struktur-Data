@@ -1,11 +1,15 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "linked_list.h"
+#include "queue_wisata.h"
+#include "tree_kategori.h"
 #include "wisata_model.h"
 
 #include <QGraphicsScene>
 #include <QMainWindow>
 #include <QPointF>
+#include <QTreeWidgetItem>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -32,6 +36,7 @@ private slots:
     void onCariTextChanged(const QString& teks);
     void onCariClicked();
     void onResetClicked();
+    void onKategoriChanged(int index);
     void onUrutkanClicked();
     void onCariRuteClicked();
     void onThemeToggled();
@@ -39,6 +44,10 @@ private slots:
     void onZoomOutClicked();
     void onZoomFitClicked();
     void onTableRowDoubleClicked(int row, int column);
+    void onTambahAntreanClicked();
+    void onProsesAntreanClicked();
+    void onBersihkanAntreanClicked();
+    void onTreeItemClicked(QTreeWidgetItem* item, int column);
 
 private:
     enum class ArahLabel {
@@ -52,9 +61,12 @@ private:
     void aturTampilan();
     void terapkanTema();
     void refreshSemuaWidget();
-    void terapkanUrutanSaatIni();
+    void terapkanFilterDanUrutan();
     void perbaruiTabel(const std::vector<TempatWisata>& data);
+    void perbaruiComboKategori();
     void perbaruiComboLokasi();
+    void perbaruiTreeKategoriUI();
+    void perbaruiAntreanUI();
     void perbaruiLabelHasilRute();
     void renderGraph();
     void sesuaikanTampilanGraph();
@@ -66,11 +78,16 @@ private:
 
     std::vector<TempatWisata> daftarWisata_;
     std::vector<TempatWisata> daftarWisataTampil_;
+    LinkedListWisata linkedList_;
+    QueueWisata antrean_;
+    TreeKategori treeKategori_;
     PetaWisata peta_;
+
     HasilRute ruteTerakhir_;
     bool ruteSudahDicari_ = false;
     bool zoomManual_ = false;
     bool isDarkMode_ = false;
+    int idBerikutnya_ = 1;
 
     std::set<std::string> nodeSorotan_;
     std::unordered_map<std::string, QPointF> koordinatNode_;

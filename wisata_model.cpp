@@ -41,6 +41,15 @@ std::string PetaWisata::daftarkanLokasi(const std::string& namaAsli) {
     return key;
 }
 
+bool PetaWisata::tambahLokasi(const std::string& nama) {
+    const std::string rapi = rapikanSpasi(nama);
+    if (rapi.empty()) {
+        return false;
+    }
+    daftarkanLokasi(rapi);
+    return true;
+}
+
 bool PetaWisata::tambahJalan(const std::string& asal, const std::string& tujuan, long long jarak) {
     if (jarak < 0) {
         return false;

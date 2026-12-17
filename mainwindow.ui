@@ -166,119 +166,284 @@
             </property>
            </spacer>
           </item>
-          <item>
-           <widget class="QLabel" name="labelJumlahWisata">
-            <property name="text">
-             <string>30 Destinasi</string>
+           <item>
+            <widget class="QLabel" name="labelJumlahWisata">
+             <property name="text">
+              <string>57 Destinasi</string>
+            </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QTabWidget" name="tabPanelKiri">
+           <property name="currentIndex">
+            <number>0</number>
            </property>
+           <widget class="QWidget" name="tabDaftar">
+            <attribute name="title">
+             <string>Daftar &amp; Cari</string>
+            </attribute>
+            <layout class="QVBoxLayout" name="layoutTabDaftar">
+             <property name="spacing">
+              <number>8</number>
+             </property>
+             <property name="leftMargin">
+              <number>4</number>
+             </property>
+             <property name="topMargin">
+              <number>10</number>
+             </property>
+             <property name="rightMargin">
+              <number>4</number>
+             </property>
+             <property name="bottomMargin">
+              <number>4</number>
+             </property>
+             <item>
+              <layout class="QHBoxLayout" name="layoutCari">
+               <property name="spacing">
+                <number>8</number>
+               </property>
+               <item>
+                <widget class="QLineEdit" name="lineCari">
+                 <property name="placeholderText">
+                  <string>Cari nama tempat wisata (real-time)...</string>
+                 </property>
+                 <property name="clearButtonEnabled">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnCari">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="text">
+                  <string>Cari</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnReset">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="text">
+                  <string>Reset</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="layoutFilterUrut">
+               <property name="spacing">
+                <number>6</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="labelUrutkan">
+                 <property name="text">
+                  <string>Filter &amp; Urutkan:</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QComboBox" name="comboKategori"/>
+               </item>
+               <item>
+                <widget class="QComboBox" name="comboKriteria"/>
+               </item>
+               <item>
+                <widget class="QComboBox" name="comboArah"/>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnUrutkan">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="text">
+                  <string>Urutkan</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QTableWidget" name="tableWisata">
+               <property name="alternatingRowColors">
+                <bool>true</bool>
+               </property>
+               <property name="selectionMode">
+                <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+               </property>
+               <property name="selectionBehavior">
+                <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+               </property>
+               <property name="editTriggers">
+                <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+               </property>
+               <property name="showGrid">
+                <bool>false</bool>
+               </property>
+               <attribute name="verticalHeaderVisible">
+                <bool>false</bool>
+               </attribute>
+               <column>
+                <property name="text">
+                 <string>Nama Wisata</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Kategori</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Rating</string>
+                </property>
+               </column>
+               <column>
+                <property name="text">
+                 <string>Jarak (km)</string>
+                </property>
+               </column>
+              </widget>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="layoutAksiTabel">
+               <property name="spacing">
+                <number>8</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="labelInfoLinkedList">
+                 <property name="text">
+                  <string>Linked List: 57 node | Antrean: 0</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="spacerAksiTabel">
+                 <property name="orientation">
+                  <enum>Qt::Orientation::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnTambahAntrean">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="toolTip">
+                  <string>Masukkan tempat wisata terpilih ke dalam Queue antrean kunjungan</string>
+                 </property>
+                 <property name="text">
+                  <string>+ Antrean (Queue)</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
            </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <layout class="QHBoxLayout" name="layoutCari">
-          <property name="spacing">
-           <number>8</number>
-          </property>
-          <item>
-           <widget class="QLineEdit" name="lineCari">
-            <property name="placeholderText">
-             <string>Cari nama tempat wisata (real-time)...</string>
-            </property>
-            <property name="clearButtonEnabled">
-             <bool>true</bool>
-            </property>
+           <widget class="QWidget" name="tabStrukdat">
+            <attribute name="title">
+             <string>Kategori (Tree) &amp; Antrean</string>
+            </attribute>
+            <layout class="QVBoxLayout" name="layoutTabStrukdat">
+             <property name="spacing">
+              <number>8</number>
+             </property>
+             <property name="leftMargin">
+              <number>4</number>
+             </property>
+             <property name="topMargin">
+              <number>10</number>
+             </property>
+             <property name="rightMargin">
+              <number>4</number>
+             </property>
+             <property name="bottomMargin">
+              <number>4</number>
+             </property>
+             <item>
+              <widget class="QLabel" name="labelJudulTree">
+               <property name="text">
+                <string>Tree Kategori Wisata (Klik untuk sorot di peta)</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QTreeWidget" name="treeKategoriWidget">
+               <attribute name="headerVisible">
+                <bool>false</bool>
+               </attribute>
+               <column>
+                <property name="text">
+                 <string>Kategori</string>
+                </property>
+               </column>
+              </widget>
+             </item>
+             <item>
+              <layout class="QHBoxLayout" name="layoutHeaderQueue">
+               <item>
+                <widget class="QLabel" name="labelJudulQueue">
+                 <property name="text">
+                  <string>Antrean Kunjungan Wisata (FIFO Queue)</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="spacerQueueHeader">
+                 <property name="orientation">
+                  <enum>Qt::Orientation::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>20</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnProsesAntrean">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="text">
+                  <string>Proses (Dequeue)</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnBersihkanAntrean">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="text">
+                  <string>Kosongkan</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <widget class="QListWidget" name="listAntrean"/>
+             </item>
+            </layout>
            </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnCari">
-            <property name="cursor">
-             <cursorShape>PointingHandCursor</cursorShape>
-            </property>
-            <property name="text">
-             <string>Cari</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnReset">
-            <property name="cursor">
-             <cursorShape>PointingHandCursor</cursorShape>
-            </property>
-            <property name="text">
-             <string>Reset</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <widget class="QLabel" name="labelUrutkan">
-          <property name="text">
-           <string>Urutkan Berdasarkan:</string>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <layout class="QHBoxLayout" name="layoutUrutkan">
-          <property name="spacing">
-           <number>8</number>
-          </property>
-          <item>
-           <widget class="QComboBox" name="comboKriteria"/>
-          </item>
-          <item>
-           <widget class="QComboBox" name="comboArah"/>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnUrutkan">
-            <property name="cursor">
-             <cursorShape>PointingHandCursor</cursorShape>
-            </property>
-            <property name="text">
-             <string>Urutkan</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <widget class="QTableWidget" name="tableWisata">
-          <property name="alternatingRowColors">
-           <bool>true</bool>
-          </property>
-          <property name="selectionMode">
-           <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
-          </property>
-          <property name="selectionBehavior">
-           <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
-          </property>
-          <property name="editTriggers">
-           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
-          </property>
-          <property name="showGrid">
-           <bool>false</bool>
-          </property>
-          <attribute name="verticalHeaderVisible">
-           <bool>false</bool>
-          </attribute>
-          <column>
-           <property name="text">
-            <string>Nama Wisata</string>
-           </property>
-          </column>
-          <column>
-           <property name="text">
-            <string>Rating</string>
-           </property>
-          </column>
-          <column>
-           <property name="text">
-            <string>Jarak (km)</string>
-           </property>
-          </column>
-         </widget>
-        </item>
+          </widget>
+         </item>
        </layout>
       </widget>
       <widget class="QFrame" name="panelKanan">

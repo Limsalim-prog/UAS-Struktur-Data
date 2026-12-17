@@ -1,27 +1,29 @@
 # Parawisata_Strukdat
 
-Aplikasi desktop Qt Widgets C++17 untuk eksplorasi 30 destinasi wisata, pengurutan (Selection Sort), pencarian real-time (Linear Search) yang terhubung ke visualisasi graph, pencarian rute terpendek (Graph + Dijkstra + Priority Queue + Stack), serta toggle tema Dark Mode / Light Mode.
+Aplikasi desktop Qt Widgets C++17 untuk eksplorasi **57 destinasi wisata Indonesia** (hasil penggabungan dataset Nusantara & Sumatera Utara/Medan), pengurutan (Selection Sort), pencarian real-time (Linear Search) yang terhubung ke visualisasi graph, pencarian rute terpendek (Graph + Dijkstra + Priority Queue + Stack), pengelompokan kategori (Tree), daftar berantai (Linked List), antrean kunjungan (FIFO Queue), serta toggle Dark Mode / Light Mode.
 
 ## Fitur Utama
 
-- **30 Data Destinasi Wisata & Graf Terhubung** (`muatDataAwal()`) yang tersinkronisasi penuh ke tabel, combo box asal/tujuan, dan `QGraphicsView`.
-- **Active Searching Real-Time**: mengetik di kolom pencarian langsung memfilter `tableWisata` (case-insensitive) sekaligus menyorot simpul dan jalur terhubung di graph; menekan `Cari` / `Enter` memusatkan tampilan peta ke hasil pertama.
+- **57 Data Destinasi Wisata & 72 Jalur Graph Terhubung** (`muatDataAwal()`): tersinkronisasi penuh ke `tableWisata`, `LinkedListWisata`, `TreeKategori`, `QueueWisata`, `comboAsal`, `comboTujuan`, dan `QGraphicsView`.
+- **Active Searching Real-Time & Filter Kategori**: mengetik di `lineCari` (`textChanged`) atau memilih kategori di `comboKategori` langsung memfilter `tableWisata` sekaligus menyorot simpul dan jalur terhubung di `QGraphicsScene`; menekan `Cari` / `Enter` memusatkan peta ke simpul pertama yang cocok.
 - **Selection Sort (Ascending & Descending)**: berdasarkan Rating, Jarak, atau Abjad.
 - **Pencarian Rute Terpendek (Dijkstra)**: menggunakan adjacency list (`PetaWisata`), min-heap `std::priority_queue`, proteksi overflow `LLONG_MAX`, dan rekonstruksi jalur aman dengan `std::stack`.
-- **Dark Mode & Light Mode**: toggle tema instan melalui tombol `Dark Mode` / `Light Mode` di header.
+- **Tree Kategori, Linked List & Antrean (Queue)**: tab `Kategori (Tree) & Antrean` menampilkan hierarki `TreeKategori` yang interaktif serta antrean FIFO `QueueWisata` (`+ Antrean`, `Proses (Dequeue)`, `Kosongkan`).
+- **Legenda Peta & Dark/Light Mode**: legenda peta di pojok kanan atas area graph serta toggle tema instan (`Dark Mode` / `Light Mode`).
 
 ## Struktur Project
 
-- `wisata_model.h` / `wisata_model.cpp` — Struktur data dan algoritma (`TempatWisata`, `HasilRute`, `PetaWisata`, Selection Sort, Linear Search).
-- `mainwindow.h` / `mainwindow.cpp` / `mainwindow.ui` — Antarmuka pengguna Qt Widgets, QSS Dark/Light theme, dan visualisasi graph (`QGraphicsView` + `QGraphicsScene`).
+- `wisata_model.h` / `wisata_model.cpp` — `TempatWisata`, `HasilRute`, `PetaWisata` (adjacency list + Dijkstra), Selection Sort, dan Linear Search.
+- `linked_list.h` — `LinkedListWisata` (daftar berantai destinasi wisata).
+- `queue_wisata.h` — `QueueWisata` (antrean kunjungan FIFO).
+- `tree_kategori.h` — `TreeKategori` (pohon pengelompokan kategori wisata).
+- `mainwindow.h` / `mainwindow.cpp` / `mainwindow.ui` — Antarmuka Qt Widgets, QSS Dark/Light theme, legenda, dan visualisasi graph (`QGraphicsView` + `QGraphicsScene`).
 - `main.cpp` — Titik masuk aplikasi (`QApplication`).
 - `CMakeLists.txt` — Konfigurasi build CMake untuk Qt 6 (`Qt6::Core`, `Qt6::Widgets`).
 
 ## Cara Build & Run
 
 ### 1. Menggunakan CMake (Command Line)
-
-Pastikan CMake dan Qt 6 (beserta compiler seperti MinGW / MSVC) sudah terpasang.
 
 ```powershell
 # Masuk ke folder project
@@ -36,8 +38,6 @@ cmake --build build
 # Jalankan aplikasi
 .\build\Parawisata_Strukdat.exe
 ```
-
-> Catatan: Jika menjalankan `.exe` langsung di luar Qt Creator pada Windows, jalankan `windeployqt` dari folder `bin` Qt terlebih dahulu atau tambahkan folder `bin` Qt dan MinGW ke `PATH`.
 
 ### 2. Menggunakan Qt Creator
 

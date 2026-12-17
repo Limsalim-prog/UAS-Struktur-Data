@@ -19,6 +19,9 @@ qt_add_executable(Parawisata_Strukdat
     mainwindow.ui
     wisata_model.cpp
     wisata_model.h
+    linked_list.h
+    queue_wisata.h
+    tree_kategori.h
 )
 
 target_link_libraries(Parawisata_Strukdat PRIVATE

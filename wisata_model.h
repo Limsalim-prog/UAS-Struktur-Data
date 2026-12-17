@@ -8,8 +8,10 @@
 
 struct TempatWisata {
     std::string nama;
-    double rating;
-    double jarak;
+    double rating = 0.0;
+    double jarak = 0.0;
+    int id = 0;
+    std::string kategori = "Umum";
 };
 
 struct HasilRute {
@@ -30,6 +32,7 @@ std::string hurufKecil(std::string teks);
 class PetaWisata {
 public:
     void bersihkan();
+    bool tambahLokasi(const std::string& nama);
     bool tambahJalan(const std::string& asal, const std::string& tujuan, long long jarak);
     bool cekLokasi(const std::string& nama) const;
     std::vector<std::string> daftarLokasi() const;
