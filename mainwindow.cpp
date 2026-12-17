@@ -1,37 +1,50 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 
+#include <QAbstractItemView>
 #include <QBrush>
 #include <QColor>
+#include <QCompleter>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QFont>
 #include <QFontMetricsF>
+#include <QFormLayout>
 #include <QGraphicsEllipseItem>
 #include <QGraphicsLineItem>
+#include <QGraphicsPathItem>
 #include <QGraphicsRectItem>
 #include <QGraphicsSimpleTextItem>
 #include <QHeaderView>
+#include <QLineEdit>
+#include <QMessageBox>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPen>
 #include <QResizeEvent>
 #include <QShowEvent>
+#include <QStringListModel>
 #include <QTableWidgetItem>
 #include <QTransform>
 #include <cmath>
 #include <unordered_set>
 #include <utility>
 
+using namespace std;
+
 namespace {
 
-constexpr double kSceneWidth = 2320.0;
-constexpr double kSceneHeight = 1320.0;
+constexpr double kSceneWidth = 2600.0;
+constexpr double kSceneHeight = 1480.0;
 
-std::pair<std::string, std::string> buatKunciSisi(const std::string& a, const std::string& b) {
-    const std::string ka = hurufKecil(a);
-    const std::string kb = hurufKecil(b);
-    return (ka < kb) ? std::make_pair(ka, kb) : std::make_pair(kb, ka);
+pair<string, string> buatKunciSisi(const string& a, const string& b) {
+    const string ka = hurufKecil(a);
+    const string kb = hurufKecil(b);
+    return (ka < kb) ? make_pair(ka, kb) : make_pair(kb, ka);
 }
 
-QString escapeHtml(const std::string& teks) {
+QString escapeHtml(const string& teks) {
     return QString::fromStdString(teks).toHtmlEscaped();
 }
 
@@ -44,7 +57,11 @@ bool teksKosongAtauSpasi(const QString& teks) {
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
-    , scenePeta_(new QGraphicsScene(this)) {
+    , scenePeta_(new QGraphicsScene(this))
+    , completerAsal_(new QCompleter(this))
+    , completerTujuan_(new QCompleter(this))
+    , modelAsal_(new QStringListModel(this))
+    , modelTujuan_(new QStringListModel(this)) {
     ui->setupUi(this);
 
     aturTampilan();
@@ -58,12 +75,26 @@ MainWindow::MainWindow(QWidget* parent)
     connect(ui->comboKategori, &QComboBox::currentIndexChanged, this, &MainWindow::onKategoriChanged);
     connect(ui->btnUrutkan, &QPushButton::clicked, this, &MainWindow::onUrutkanClicked);
     connect(ui->btnCariRute, &QPushButton::clicked, this, &MainWindow::onCariRuteClicked);
+    connect(ui->comboAsal->lineEdit(), &QLineEdit::textEdited, this, &MainWindow::onAsalTextEdited);
+    connect(ui->comboTujuan->lineEdit(), &QLineEdit::textEdited, this, &MainWindow::onTujuanTextEdited);
+    connect(ui->comboAsal->lineEdit(), &QLineEdit::returnPressed, this, &MainWindow::onCariRuteClicked);
+    connect(ui->comboTujuan->lineEdit(), &QLineEdit::returnPressed, this, &MainWindow::onCariRuteClicked);
+    connect(completerAsal_, qOverload<const QString&>(&QCompleter::activated), this, [this](const QString& teks) {
+        ui->comboAsal->setCurrentText(teks);
+        onCariRuteClicked();
+    });
+    connect(completerTujuan_, qOverload<const QString&>(&QCompleter::activated), this, [this](const QString& teks) {
+        ui->comboTujuan->setCurrentText(teks);
+        onCariRuteClicked();
+    });
     connect(ui->btnTheme, &QPushButton::clicked, this, &MainWindow::onThemeToggled);
     connect(ui->btnZoomIn, &QPushButton::clicked, this, &MainWindow::onZoomInClicked);
     connect(ui->btnZoomOut, &QPushButton::clicked, this, &MainWindow::onZoomOutClicked);
     connect(ui->btnZoomFit, &QPushButton::clicked, this, &MainWindow::onZoomFitClicked);
     connect(ui->tableWisata, &QTableWidget::cellDoubleClicked, this, &MainWindow::onTableRowDoubleClicked);
     connect(ui->btnTambahAntrean, &QPushButton::clicked, this, &MainWindow::onTambahAntreanClicked);
+    connect(ui->btnTambahDariTree, &QPushButton::clicked, this, &MainWindow::onTambahDariTreeClicked);
+    connect(ui->btnTambahWisata, &QPushButton::clicked, this, &MainWindow::onTambahWisataClicked);
     connect(ui->btnProsesAntrean, &QPushButton::clicked, this, &MainWindow::onProsesAntreanClicked);
     connect(ui->btnBersihkanAntrean, &QPushButton::clicked, this, &MainWindow::onBersihkanAntreanClicked);
     connect(ui->treeKategoriWidget, &QTreeWidget::itemClicked, this, &MainWindow::onTreeItemClicked);
@@ -101,8 +132,8 @@ void MainWindow::muatDataAwal() {
     idBerikutnya_ = 1;
 
     struct DataEntri {
-        std::string nama;
-        std::string kategori;
+        string nama;
+        string kategori;
         double rating;
         double jarak;
     };
@@ -111,7 +142,7 @@ void MainWindow::muatDataAwal() {
     // 1) 10 destinasi laporan utama + 20 destinasi Nusantara (dari QT)
     // 2) 30 destinasi Sumatera Utara & Medan (dari D:/CodeTOO/File/main.cpp)
     // Deduplikasi otomatis berdasarkan nama (case-insensitive) -> 57 destinasi unik
-    const std::vector<DataEntri> dataGabungan = {
+    const vector<DataEntri> dataGabungan = {
         // 10 Destinasi Laporan Utama
         {"Pantai Kuta", "Alam", 4.5, 12.5},
         {"Candi Borobudur", "Sejarah", 4.9, 45.0},
@@ -179,9 +210,9 @@ void MainWindow::muatDataAwal() {
         {"Durian Ucok Iskandar Muda", "Kuliner", 4.5, 5.0}
     };
 
-    std::unordered_set<std::string> namaTerdaftar;
+    unordered_set<string> namaTerdaftar;
     for (const DataEntri& entri : dataGabungan) {
-        const std::string key = hurufKecil(entri.nama);
+        const string key = hurufKecil(entri.nama);
         if (!namaTerdaftar.insert(key).second) {
             continue;
         }
@@ -203,7 +234,7 @@ void MainWindow::muatDataAwal() {
         treeKategori_.tambahWisataKeKategori(wisata.kategori, wisata.nama);
     }
 
-    auto tambahJalanUnik = [&](const std::string& asal, const std::string& tujuan, long long jarak) {
+    auto tambahJalanUnik = [&](const string& asal, const string& tujuan, long long jarak) {
         if (peta_.cekLokasi(asal) && peta_.cekLokasi(tujuan)) {
             peta_.tambahJalan(asal, tujuan, jarak);
         }
@@ -294,115 +325,121 @@ void MainWindow::muatDataAwal() {
     antrean_.tambahAntrean("Candi Prambanan");
     antrean_.tambahAntrean("Danau Toba");
 
-    // Tata letak 57 simpul pada kanvas 2320x1320 (menyisakan pojok kanan atas untuk Legenda)
-    // Wilayah 1: Sumatera Utara & Medan (Kiri Atas & Tengah-Atas)
-    koordinatNode_[hurufKecil("Bukit Lawang")] = QPointF(140, 105);
-    koordinatNode_[hurufKecil("Gunung Sibayak")] = QPointF(330, 80);
-    koordinatNode_[hurufKecil("Berastagi")] = QPointF(340, 200);
-    koordinatNode_[hurufKecil("Taman Alam Lumbini")] = QPointF(505, 115);
-    koordinatNode_[hurufKecil("Air Terjun Sipiso-piso")] = QPointF(175, 235);
-    koordinatNode_[hurufKecil("Danau Toba")] = QPointF(215, 365);
-    koordinatNode_[hurufKecil("Pulau Samosir")] = QPointF(110, 495);
-    koordinatNode_[hurufKecil("Air Terjun Efrata")] = QPointF(115, 625);
-    koordinatNode_[hurufKecil("Pantai Parapat")] = QPointF(345, 455);
-    koordinatNode_[hurufKecil("Pantai Pandan")] = QPointF(255, 575);
+    // Tata letak 57 simpul terpisah dalam kotak pulau & sub-wilayah:
+    // Kiri: WILAYAH SUMATERA (Danau Toba & Karo, Kota Medan, Sumbar & Sumsel)
+    // Kanan: WILAYAH JAWA & BALI (Jabodetabek & Jabar, DIY & Jateng, Jatim & Bali)
+    // Sub-Wilayah 1A: Danau Toba & Tanah Karo (x: 50..565, y: 95..885)
+    koordinatNode_[hurufKecil("Bukit Lawang")] = QPointF(150, 200);
+    koordinatNode_[hurufKecil("Gunung Sibayak")] = QPointF(330, 185);
+    koordinatNode_[hurufKecil("Taman Alam Lumbini")] = QPointF(475, 225);
+    koordinatNode_[hurufKecil("Air Terjun Sipiso-piso")] = QPointF(175, 345);
+    koordinatNode_[hurufKecil("Berastagi")] = QPointF(355, 325);
+    koordinatNode_[hurufKecil("Danau Toba")] = QPointF(230, 495);
+    koordinatNode_[hurufKecil("Pantai Parapat")] = QPointF(410, 580);
+    koordinatNode_[hurufKecil("Pulau Samosir")] = QPointF(150, 645);
+    koordinatNode_[hurufKecil("Pantai Pandan")] = QPointF(355, 745);
+    koordinatNode_[hurufKecil("Air Terjun Efrata")] = QPointF(165, 815);
 
-    // Klaster Kota Medan
-    koordinatNode_[hurufKecil("Mie Aceh Titi Bobrok")] = QPointF(535, 250);
-    koordinatNode_[hurufKecil("Durian Ucok Iskandar Muda")] = QPointF(715, 125);
-    koordinatNode_[hurufKecil("Ucok Durian")] = QPointF(905, 105);
-    koordinatNode_[hurufKecil("Bolu Meranti")] = QPointF(725, 240);
-    koordinatNode_[hurufKecil("Istana Maimun")] = QPointF(735, 375);
-    koordinatNode_[hurufKecil("Vihara Gunung Timur")] = QPointF(565, 385);
-    koordinatNode_[hurufKecil("Makam Pahlawan Medan")] = QPointF(515, 490);
-    koordinatNode_[hurufKecil("Masjid Raya Medan")] = QPointF(910, 255);
-    koordinatNode_[hurufKecil("Gereja Immanuel")] = QPointF(1080, 175);
-    koordinatNode_[hurufKecil("Museum Negeri Sumatera Utara")] = QPointF(935, 390);
-    koordinatNode_[hurufKecil("Tjong A Fie Mansion")] = QPointF(1110, 325);
-    koordinatNode_[hurufKecil("Rumah Tjong Yong Hian")] = QPointF(1265, 255);
-    koordinatNode_[hurufKecil("Kota Lama Kesawan")] = QPointF(1125, 455);
-    koordinatNode_[hurufKecil("Rumah Makan Tabona")] = QPointF(1300, 385);
-    koordinatNode_[hurufKecil("Lontong Kak Lin")] = QPointF(1465, 360);
-    koordinatNode_[hurufKecil("Gedung London Sumatera")] = QPointF(1305, 505);
-    koordinatNode_[hurufKecil("Merdeka Walk")] = QPointF(1475, 495);
-    koordinatNode_[hurufKecil("Soto Kesawan")] = QPointF(1655, 465);
-    koordinatNode_[hurufKecil("Tip Top Restaurant")] = QPointF(1510, 610);
-    koordinatNode_[hurufKecil("Kedai Kopi Apek")] = QPointF(1690, 585);
+    // Sub-Wilayah 1B: Kota Medan (x: 590..1185, y: 95..885)
+    koordinatNode_[hurufKecil("Durian Ucok Iskandar Muda")] = QPointF(735, 195);
+    koordinatNode_[hurufKecil("Ucok Durian")] = QPointF(945, 185);
+    koordinatNode_[hurufKecil("Mie Aceh Titi Bobrok")] = QPointF(665, 325);
+    koordinatNode_[hurufKecil("Bolu Meranti")] = QPointF(805, 305);
+    koordinatNode_[hurufKecil("Masjid Raya Medan")] = QPointF(975, 295);
+    koordinatNode_[hurufKecil("Gereja Immanuel")] = QPointF(1105, 225);
+    koordinatNode_[hurufKecil("Vihara Gunung Timur")] = QPointF(665, 460);
+    koordinatNode_[hurufKecil("Istana Maimun")] = QPointF(805, 445);
+    koordinatNode_[hurufKecil("Museum Negeri Sumatera Utara")] = QPointF(975, 435);
+    koordinatNode_[hurufKecil("Tjong A Fie Mansion")] = QPointF(1100, 375);
+    koordinatNode_[hurufKecil("Makam Pahlawan Medan")] = QPointF(665, 580);
+    koordinatNode_[hurufKecil("Rumah Tjong Yong Hian")] = QPointF(1105, 505);
+    koordinatNode_[hurufKecil("Kota Lama Kesawan")] = QPointF(935, 565);
+    koordinatNode_[hurufKecil("Rumah Makan Tabona")] = QPointF(780, 670);
+    koordinatNode_[hurufKecil("Lontong Kak Lin")] = QPointF(665, 735);
+    koordinatNode_[hurufKecil("Gedung London Sumatera")] = QPointF(985, 675);
+    koordinatNode_[hurufKecil("Merdeka Walk")] = QPointF(960, 795);
+    koordinatNode_[hurufKecil("Soto Kesawan")] = QPointF(1105, 780);
+    koordinatNode_[hurufKecil("Tip Top Restaurant")] = QPointF(795, 825);
+    koordinatNode_[hurufKecil("Kedai Kopi Apek")] = QPointF(675, 845);
 
-    // Wilayah 2: Sumatera Barat & Selatan (Tengah-Kiri)
-    koordinatNode_[hurufKecil("Ngarai Sianok")] = QPointF(425, 595);
-    koordinatNode_[hurufKecil("Jam Gadang")] = QPointF(635, 595);
-    koordinatNode_[hurufKecil("Lembah Harau")] = QPointF(785, 515);
-    koordinatNode_[hurufKecil("Jembatan Ampera")] = QPointF(655, 730);
+    // Sub-Wilayah 1C: Sumatera Barat & Sumatera Selatan (x: 50..1185, y: 910..1430)
+    koordinatNode_[hurufKecil("Ngarai Sianok")] = QPointF(275, 1125);
+    koordinatNode_[hurufKecil("Jam Gadang")] = QPointF(555, 1145);
+    koordinatNode_[hurufKecil("Lembah Harau")] = QPointF(785, 1065);
+    koordinatNode_[hurufKecil("Jembatan Ampera")] = QPointF(985, 1275);
 
-    // Wilayah 3: Jabodetabek & Jawa Barat (Tengah-Kanan)
-    koordinatNode_[hurufKecil("Kota Tua Jakarta")] = QPointF(1085, 625);
-    koordinatNode_[hurufKecil("Dufan")] = QPointF(1250, 615);
-    koordinatNode_[hurufKecil("Monas")] = QPointF(1170, 735);
-    koordinatNode_[hurufKecil("Taman Mini Indonesia")] = QPointF(1345, 735);
-    koordinatNode_[hurufKecil("ICE BSD")] = QPointF(945, 770);
-    koordinatNode_[hurufKecil("Puncak Bogor")] = QPointF(1215, 865);
-    koordinatNode_[hurufKecil("Tangkuban Perahu")] = QPointF(1455, 830);
-    koordinatNode_[hurufKecil("Gedung Sate")] = QPointF(1635, 865);
-    koordinatNode_[hurufKecil("Taman Safari")] = QPointF(1055, 965);
-    koordinatNode_[hurufKecil("Kawah Putih")] = QPointF(1360, 995);
+    // Sub-Wilayah 2A: Jabodetabek & Jawa Barat (x: 1285..2150, y: 95..685)
+    koordinatNode_[hurufKecil("Kota Tua Jakarta")] = QPointF(1500, 200);
+    koordinatNode_[hurufKecil("Dufan")] = QPointF(1710, 185);
+    koordinatNode_[hurufKecil("Monas")] = QPointF(1600, 320);
+    koordinatNode_[hurufKecil("Taman Mini Indonesia")] = QPointF(1810, 310);
+    koordinatNode_[hurufKecil("ICE BSD")] = QPointF(1400, 405);
+    koordinatNode_[hurufKecil("Puncak Bogor")] = QPointF(1690, 450);
+    koordinatNode_[hurufKecil("Tangkuban Perahu")] = QPointF(1920, 410);
+    koordinatNode_[hurufKecil("Gedung Sate")] = QPointF(2040, 525);
+    koordinatNode_[hurufKecil("Taman Safari")] = QPointF(1570, 590);
+    koordinatNode_[hurufKecil("Kawah Putih")] = QPointF(1850, 610);
 
-    // Wilayah 4: DIY & Jawa Tengah (Kiri-Bawah)
-    koordinatNode_[hurufKecil("Museum Benteng Vredeburg")] = QPointF(185, 825);
-    koordinatNode_[hurufKecil("Candi Prambanan")] = QPointF(415, 795);
-    koordinatNode_[hurufKecil("Candi Borobudur")] = QPointF(635, 885);
-    koordinatNode_[hurufKecil("Keraton Yogyakarta")] = QPointF(185, 1020);
-    koordinatNode_[hurufKecil("Malioboro")] = QPointF(415, 1030);
-    koordinatNode_[hurufKecil("Pantai Parangtritis")] = QPointF(295, 1200);
+    // Sub-Wilayah 2B: DIY & Jawa Tengah (x: 1285..1830, y: 710..1430)
+    koordinatNode_[hurufKecil("Museum Benteng Vredeburg")] = QPointF(1410, 865);
+    koordinatNode_[hurufKecil("Candi Prambanan")] = QPointF(1615, 825);
+    koordinatNode_[hurufKecil("Candi Borobudur")] = QPointF(1740, 925);
+    koordinatNode_[hurufKecil("Keraton Yogyakarta")] = QPointF(1400, 1075);
+    koordinatNode_[hurufKecil("Malioboro")] = QPointF(1605, 1095);
+    koordinatNode_[hurufKecil("Pantai Parangtritis")] = QPointF(1495, 1300);
 
-    // Wilayah 5: Jawa Timur & Bali (Kanan-Bawah)
-    koordinatNode_[hurufKecil("Jatim Park 2")] = QPointF(1025, 1140);
-    koordinatNode_[hurufKecil("Gunung Bromo")] = QPointF(1290, 1135);
-    koordinatNode_[hurufKecil("Kawah Ijen")] = QPointF(1560, 1135);
-    koordinatNode_[hurufKecil("Tanah Lot")] = QPointF(1830, 1045);
-    koordinatNode_[hurufKecil("Ubud Monkey Forest")] = QPointF(2085, 1085);
-    koordinatNode_[hurufKecil("Pantai Kuta")] = QPointF(1795, 1220);
-    koordinatNode_[hurufKecil("Pantai Pandawa")] = QPointF(2050, 1235);
+    // Sub-Wilayah 2C: Jawa Timur & Bali (x: 1855..2550, y: 710..1430)
+    koordinatNode_[hurufKecil("Jatim Park 2")] = QPointF(1965, 1110);
+    koordinatNode_[hurufKecil("Gunung Bromo")] = QPointF(2135, 1030);
+    koordinatNode_[hurufKecil("Kawah Ijen")] = QPointF(2275, 1105);
+    koordinatNode_[hurufKecil("Tanah Lot")] = QPointF(2405, 995);
+    koordinatNode_[hurufKecil("Ubud Monkey Forest")] = QPointF(2450, 1165);
+    koordinatNode_[hurufKecil("Pantai Kuta")] = QPointF(2205, 1295);
+    koordinatNode_[hurufKecil("Pantai Pandawa")] = QPointF(2415, 1315);
 
-    // Penempatan arah label agar bersih dan tidak menumpuk
+    // Penempatan arah label agar tetap berada di dalam kotak sub-wilayah & bebas tumpang-tindih
     arahLabel_[hurufKecil("Bukit Lawang")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Gunung Sibayak")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Taman Alam Lumbini")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Air Terjun Sipiso-piso")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("Air Terjun Sipiso-piso")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Pulau Samosir")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Air Terjun Efrata")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Pantai Pandan")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Durian Ucok Iskandar Muda")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Ucok Durian")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Mie Aceh Titi Bobrok")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Gereja Immanuel")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Rumah Tjong Yong Hian")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Lontong Kak Lin")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Soto Kesawan")] = ArahLabel::Kanan;
-    arahLabel_[hurufKecil("Kedai Kopi Apek")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Tjong A Fie Mansion")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Rumah Tjong Yong Hian")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Soto Kesawan")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Gedung London Sumatera")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Merdeka Walk")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Tip Top Restaurant")] = ArahLabel::Bawah;
-    arahLabel_[hurufKecil("Vihara Gunung Timur")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("Kedai Kopi Apek")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Lontong Kak Lin")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Vihara Gunung Timur")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Makam Pahlawan Medan")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Lembah Harau")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Ngarai Sianok")] = ArahLabel::Bawah;
-    arahLabel_[hurufKecil("Jam Gadang")] = ArahLabel::Kanan;
-    arahLabel_[hurufKecil("Jembatan Ampera")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Jam Gadang")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Jembatan Ampera")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Kota Tua Jakarta")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Dufan")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Taman Mini Indonesia")] = ArahLabel::Kanan;
-    arahLabel_[hurufKecil("ICE BSD")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("ICE BSD")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Tangkuban Perahu")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Gedung Sate")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Gedung Sate")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Taman Safari")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Kawah Putih")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Museum Benteng Vredeburg")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Candi Prambanan")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Candi Borobudur")] = ArahLabel::Atas;
-    arahLabel_[hurufKecil("Keraton Yogyakarta")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("Keraton Yogyakarta")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Malioboro")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Pantai Parangtritis")] = ArahLabel::Bawah;
     arahLabel_[hurufKecil("Jatim Park 2")] = ArahLabel::Bawah;
-    arahLabel_[hurufKecil("Gunung Bromo")] = ArahLabel::Bawah;
-    arahLabel_[hurufKecil("Kawah Ijen")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Gunung Bromo")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Kawah Ijen")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Tanah Lot")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Ubud Monkey Forest")] = ArahLabel::Atas;
     arahLabel_[hurufKecil("Pantai Kuta")] = ArahLabel::Bawah;
@@ -443,7 +480,12 @@ void MainWindow::aturTampilan() {
     ui->btnZoomIn->setFixedSize(32, 28);
     ui->btnZoomOut->setFixedSize(32, 28);
     ui->btnZoomFit->setFixedSize(48, 28);
-    ui->btnTheme->setMinimumWidth(116);
+    ui->btnTheme->setFixedSize(118, 34);
+    ui->layoutRoot->setStretch(0, 0);
+    ui->layoutRoot->setStretch(1, 1);
+
+    setupComboSearch(ui->comboAsal, completerAsal_, modelAsal_, "Ketik lokasi asal (mis. gunung)...");
+    setupComboSearch(ui->comboTujuan, completerTujuan_, modelTujuan_, "Ketik lokasi tujuan...");
 
     ui->frameLegenda->setAttribute(Qt::WA_TransparentForMouseEvents, true);
     ui->frameLegenda->raise();
@@ -453,10 +495,32 @@ void MainWindow::aturTampilan() {
     ui->dotLegNormal->setFixedSize(10, 10);
 }
 
+void MainWindow::setupComboSearch(QComboBox* combo, QCompleter* completer, QStringListModel* model, const QString& placeholder) {
+    combo->setEditable(true);
+    combo->setInsertPolicy(QComboBox::NoInsert);
+    combo->setMaxVisibleItems(12);
+    if (QLineEdit* edit = combo->lineEdit()) {
+        edit->setPlaceholderText(placeholder);
+        edit->setClearButtonEnabled(true);
+    }
+
+    completer->setModel(model);
+    completer->setCompletionMode(QCompleter::UnfilteredPopupCompletion);
+    completer->setCaseSensitivity(Qt::CaseInsensitive);
+    completer->setMaxVisibleItems(12);
+    combo->setCompleter(completer);
+}
+
 void MainWindow::terapkanTema() {
     if (isDarkMode_) {
         ui->btnTheme->setText("Light Mode");
         ui->graphicsViewPeta->setBackgroundBrush(QBrush(QColor("#0F172A")));
+        const QString popupQssDark =
+            "QListView { background-color: #1E293B; color: #F1F5F9; border: 1px solid #475569; "
+            "selection-background-color: #0284C7; selection-color: #FFFFFF; padding: 2px; outline: 0; } "
+            "QListView::item { padding: 5px 8px; }";
+        completerAsal_->popup()->setStyleSheet(popupQssDark);
+        completerTujuan_->popup()->setStyleSheet(popupQssDark);
 
         setStyleSheet(R"(
             QMainWindow, QWidget#centralwidget, QStatusBar {
@@ -470,7 +534,7 @@ void MainWindow::terapkanTema() {
                 color: #94A3B8;
                 padding: 2px 8px;
             }
-            QFrame#frameTopBar, QFrame#panelKiri, QFrame#panelKanan {
+            QFrame#frameTopBar, QFrame#frameThemeBox, QFrame#panelKiri, QFrame#panelKanan {
                 background-color: #1E293B;
                 border: 1px solid #334155;
                 border-radius: 10px;
@@ -583,12 +647,12 @@ void MainWindow::terapkanTema() {
             QPushButton:pressed {
                 background-color: #1E293B;
             }
-            QPushButton#btnCariRute, QPushButton#btnCari, QPushButton#btnTambahAntrean {
+            QPushButton#btnCariRute, QPushButton#btnCari, QPushButton#btnTambahAntrean, QPushButton#btnTambahDariTree {
                 background-color: #0284C7;
                 border: 1px solid #0EA5E9;
                 color: #FFFFFF;
             }
-            QPushButton#btnCariRute:hover, QPushButton#btnCari:hover, QPushButton#btnTambahAntrean:hover {
+            QPushButton#btnCariRute:hover, QPushButton#btnCari:hover, QPushButton#btnTambahAntrean:hover, QPushButton#btnTambahDariTree:hover {
                 background-color: #0EA5E9;
             }
             QPushButton#btnTheme {
@@ -736,6 +800,12 @@ void MainWindow::terapkanTema() {
     } else {
         ui->btnTheme->setText("Dark Mode");
         ui->graphicsViewPeta->setBackgroundBrush(QBrush(QColor("#FFFFFF")));
+        const QString popupQssLight =
+            "QListView { background-color: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; "
+            "selection-background-color: #DBEAFE; selection-color: #0F172A; padding: 2px; outline: 0; } "
+            "QListView::item { padding: 5px 8px; }";
+        completerAsal_->popup()->setStyleSheet(popupQssLight);
+        completerTujuan_->popup()->setStyleSheet(popupQssLight);
 
         setStyleSheet(R"(
             QMainWindow, QWidget#centralwidget, QStatusBar {
@@ -749,7 +819,7 @@ void MainWindow::terapkanTema() {
                 color: #475569;
                 padding: 2px 8px;
             }
-            QFrame#frameTopBar, QFrame#panelKiri, QFrame#panelKanan {
+            QFrame#frameTopBar, QFrame#frameThemeBox, QFrame#panelKiri, QFrame#panelKanan {
                 background-color: #FFFFFF;
                 border: 1px solid #DCE3EB;
                 border-radius: 10px;
@@ -862,12 +932,12 @@ void MainWindow::terapkanTema() {
             QPushButton:pressed {
                 background-color: #E2E8F0;
             }
-            QPushButton#btnCariRute, QPushButton#btnCari, QPushButton#btnTambahAntrean {
+            QPushButton#btnCariRute, QPushButton#btnCari, QPushButton#btnTambahAntrean, QPushButton#btnTambahDariTree {
                 background-color: #0284C7;
                 border: 1px solid #0284C7;
                 color: #FFFFFF;
             }
-            QPushButton#btnCariRute:hover, QPushButton#btnCari:hover, QPushButton#btnTambahAntrean:hover {
+            QPushButton#btnCariRute:hover, QPushButton#btnCari:hover, QPushButton#btnTambahAntrean:hover, QPushButton#btnTambahDariTree:hover {
                 background-color: #0369A1;
             }
             QPushButton#btnTheme {
@@ -1034,7 +1104,7 @@ void MainWindow::terapkanFilterDanUrutan() {
     const QString kategoriDipilih = ui->comboKategori->currentData().toString();
     nodeSorotan_.clear();
 
-    std::vector<TempatWisata> dasar;
+    vector<TempatWisata> dasar;
     if (teksKosongAtauSpasi(keyword)) {
         dasar = daftarWisata_;
     } else {
@@ -1069,7 +1139,7 @@ void MainWindow::terapkanFilterDanUrutan() {
     perbaruiTabel(daftarWisataTampil_);
 }
 
-void MainWindow::perbaruiTabel(const std::vector<TempatWisata>& data) {
+void MainWindow::perbaruiTabel(const vector<TempatWisata>& data) {
     ui->tableWisata->setRowCount(static_cast<int>(data.size()));
 
     const QColor warnaTeks = isDarkMode_ ? QColor("#F1F5F9") : QColor("#0F172A");
@@ -1120,7 +1190,7 @@ void MainWindow::perbaruiComboKategori() {
     ui->comboKategori->clear();
     ui->comboKategori->addItem("Semua Kategori", "");
 
-    for (const std::string& kat : treeKategori_.daftarKategori()) {
+    for (const string& kat : treeKategori_.daftarKategori()) {
         const QString teks = QString::fromStdString(kat);
         ui->comboKategori->addItem(teks, teks);
     }
@@ -1137,12 +1207,18 @@ void MainWindow::perbaruiComboLokasi() {
     ui->comboAsal->clear();
     ui->comboTujuan->clear();
 
-    const std::vector<std::string> lokasi = peta_.daftarLokasi();
-    for (const std::string& nama : lokasi) {
+    QStringList daftarNamaQt;
+    const vector<string> lokasi = peta_.daftarLokasi();
+    daftarNamaQt.reserve(static_cast<int>(lokasi.size()));
+    for (const string& nama : lokasi) {
         const QString teks = QString::fromStdString(nama);
+        daftarNamaQt.append(teks);
         ui->comboAsal->addItem(teks);
         ui->comboTujuan->addItem(teks);
     }
+
+    modelAsal_->setStringList(daftarNamaQt);
+    modelTujuan_->setStringList(daftarNamaQt);
 
     if (!asalSebelumnya.isEmpty()) {
         const int idx = ui->comboAsal->findText(asalSebelumnya);
@@ -1158,6 +1234,49 @@ void MainWindow::perbaruiComboLokasi() {
     }
 }
 
+void MainWindow::perbaruiSaranCombo(QCompleter* completer, QStringListModel* model, const QString& teks, bool tampilkanPopup) {
+    const vector<string> saran = cariLokasiTerurut(peta_.daftarLokasi(), teks.toStdString());
+    QStringList daftarSaran;
+    daftarSaran.reserve(static_cast<int>(saran.size()));
+    for (const string& nama : saran) {
+        daftarSaran.append(QString::fromStdString(nama));
+    }
+    model->setStringList(daftarSaran);
+
+    if (tampilkanPopup && !daftarSaran.isEmpty()) {
+        completer->complete();
+    } else if (daftarSaran.isEmpty()) {
+        completer->popup()->hide();
+    }
+}
+
+string MainWindow::selesaikanNamaLokasi(QComboBox* combo) const {
+    const QString teks = combo->currentText().trimmed();
+    if (teks.isEmpty()) {
+        return "";
+    }
+
+    const string input = teks.toStdString();
+    if (peta_.cekLokasi(input)) {
+        const vector<string> cocok = cariLokasiTerurut(peta_.daftarLokasi(), input);
+        for (const string& nama : cocok) {
+            if (hurufKecil(nama) == hurufKecil(input)) {
+                combo->setCurrentText(QString::fromStdString(nama));
+                return nama;
+            }
+        }
+        return input;
+    }
+
+    // Jika input parsial (mis. "GuNuNG"), pilih hasil prioritas teratas dari algoritma pencarian
+    const vector<string> saran = cariLokasiTerurut(peta_.daftarLokasi(), input);
+    if (!saran.empty()) {
+        combo->setCurrentText(QString::fromStdString(saran.front()));
+        return saran.front();
+    }
+    return input;
+}
+
 void MainWindow::perbaruiTreeKategoriUI() {
     ui->treeKategoriWidget->clear();
 
@@ -1167,8 +1286,8 @@ void MainWindow::perbaruiTreeKategoriUI() {
     fontRoot.setBold(true);
     rootItem->setFont(0, fontRoot);
 
-    for (const std::string& kat : treeKategori_.daftarKategori()) {
-        const std::vector<std::string> anggota = treeKategori_.daftarWisataDiKategori(kat);
+    for (const string& kat : treeKategori_.daftarKategori()) {
+        const vector<string> anggota = treeKategori_.daftarWisataDiKategori(kat);
         auto* katItem = new QTreeWidgetItem(rootItem);
         katItem->setText(0, QString("%1 (%2)").arg(QString::fromStdString(kat)).arg(anggota.size()));
         katItem->setData(0, Qt::UserRole, QString::fromStdString(kat));
@@ -1178,7 +1297,7 @@ void MainWindow::perbaruiTreeKategoriUI() {
         fontKat.setBold(true);
         katItem->setFont(0, fontKat);
 
-        for (const std::string& namaWisata : anggota) {
+        for (const string& namaWisata : anggota) {
             auto* childItem = new QTreeWidgetItem(katItem);
             childItem->setText(0, QString::fromStdString(namaWisata));
             childItem->setData(0, Qt::UserRole, QString::fromStdString(namaWisata));
@@ -1191,7 +1310,7 @@ void MainWindow::perbaruiTreeKategoriUI() {
 
 void MainWindow::perbaruiAntreanUI() {
     ui->listAntrean->clear();
-    const std::vector<std::string> isi = antrean_.daftarAntrean();
+    const vector<string> isi = antrean_.daftarAntrean();
     for (size_t i = 0; i < isi.size(); ++i) {
         ui->listAntrean->addItem(QString("%1. %2").arg(i + 1).arg(QString::fromStdString(isi[i])));
     }
@@ -1226,7 +1345,7 @@ void MainWindow::perbaruiLabelHasilRute() {
     }
 
     QStringList bagianJalur;
-    for (const std::string& simpul : ruteTerakhir_.jalur) {
+    for (const string& simpul : ruteTerakhir_.jalur) {
         bagianJalur << escapeHtml(simpul);
     }
 
@@ -1252,8 +1371,8 @@ void MainWindow::perbaruiLabelHasilRute() {
     ui->labelHasilRute->setText(pesan);
 }
 
-QPointF MainWindow::posisiNodeUntuk(const std::string& namaLokasi, size_t indeksFallback, size_t totalLokasi) const {
-    const std::string key = hurufKecil(namaLokasi);
+QPointF MainWindow::posisiNodeUntuk(const string& namaLokasi, size_t indeksFallback, size_t totalLokasi) const {
+    const string key = hurufKecil(namaLokasi);
     auto it = koordinatNode_.find(key);
     if (it != koordinatNode_.end()) {
         return it->second;
@@ -1262,8 +1381,8 @@ QPointF MainWindow::posisiNodeUntuk(const std::string& namaLokasi, size_t indeks
     const double sudut = (totalLokasi > 0)
         ? (2.0 * 3.14159265358979323846 * static_cast<double>(indeksFallback) / static_cast<double>(totalLokasi))
         : 0.0;
-    return QPointF(kSceneWidth / 2.0 + 700.0 * std::cos(sudut),
-                   kSceneHeight / 2.0 + 440.0 * std::sin(sudut));
+    return QPointF(kSceneWidth / 2.0 + 700.0 * cos(sudut),
+                   kSceneHeight / 2.0 + 440.0 * sin(sudut));
 }
 
 void MainWindow::renderGraph() {
@@ -1271,17 +1390,17 @@ void MainWindow::renderGraph() {
     scenePeta_->setSceneRect(0, 0, kSceneWidth, kSceneHeight);
     posisiNodeAktif_.clear();
 
-    const std::vector<std::string> semuaLokasi = peta_.daftarLokasi();
-    const std::vector<JalanWisata> semuaJalan = peta_.daftarJalan();
+    const vector<string> semuaLokasi = peta_.daftarLokasi();
+    const vector<JalanWisata> semuaJalan = peta_.daftarJalan();
 
     for (size_t i = 0; i < semuaLokasi.size(); ++i) {
         posisiNodeAktif_[hurufKecil(semuaLokasi[i])] = posisiNodeUntuk(semuaLokasi[i], i, semuaLokasi.size());
     }
 
-    std::set<std::pair<std::string, std::string>> sisiRute;
-    std::set<std::string> nodeRute;
-    std::string keyAsalRute;
-    std::string keyTujuanRute;
+    set<pair<string, string>> sisiRute;
+    set<string> nodeRute;
+    string keyAsalRute;
+    string keyTujuanRute;
 
     if (ruteTerakhir_.ditemukan && !ruteTerakhir_.jalur.empty()) {
         keyAsalRute = hurufKecil(ruteTerakhir_.jalur.front());
@@ -1333,15 +1452,124 @@ void MainWindow::renderGraph() {
         bool adalahTujuan = false;
     };
 
-    std::unordered_map<std::string, InfoLabelNode> infoNodeMap;
-    std::vector<QRectF> areaTerpakai;
-    areaTerpakai.reserve(semuaLokasi.size() * 2 + semuaJalan.size());
+    unordered_map<string, InfoLabelNode> infoNodeMap;
+    vector<QRectF> areaTerpakai;
+    areaTerpakai.reserve(semuaLokasi.size() * 2 + semuaJalan.size() + 6);
+
+    // Gambar dua kotak pulau utama beserta kotak sub-wilayah spesifik di dalamnya
+    auto gambarKotakWilayah = [&](const QRectF& rect,
+                                  const QString& judul,
+                                  const QColor& warnaIsi,
+                                  const QColor& warnaBorder,
+                                  const QColor& warnaBadgeBg,
+                                  const QColor& warnaBadgeTeks,
+                                  bool subWilayah) {
+        QPainterPath path;
+        path.addRoundedRect(rect, subWilayah ? 14.0 : 20.0, subWilayah ? 14.0 : 20.0);
+        auto* kotak = scenePeta_->addPath(
+            path,
+            QPen(warnaBorder, subWilayah ? 1.5 : 2.3, subWilayah ? Qt::DotLine : Qt::DashLine),
+            QBrush(warnaIsi)
+        );
+        kotak->setZValue(subWilayah ? -9.5 : -10.5);
+
+        const QFont fontJudulWilayah("Segoe UI", subWilayah ? 10 : 12, QFont::Bold);
+        const QFontMetricsF fmWilayah(fontJudulWilayah);
+        const QRectF teksRect = fmWilayah.boundingRect(judul);
+        const QRectF badgeRect(
+            rect.left() + (subWilayah ? 14.0 : 18.0),
+            rect.top() + (subWilayah ? 12.0 : 14.0),
+            teksRect.width() + (subWilayah ? 18.0 : 24.0),
+            teksRect.height() + (subWilayah ? 8.0 : 12.0)
+        );
+
+        QPainterPath badgePath;
+        badgePath.addRoundedRect(badgeRect, subWilayah ? 8.0 : 10.0, subWilayah ? 8.0 : 10.0);
+        auto* badge = scenePeta_->addPath(
+            badgePath,
+            QPen(warnaBorder, subWilayah ? 1.1 : 1.4),
+            QBrush(warnaBadgeBg)
+        );
+        badge->setZValue(subWilayah ? -8.8 : -9.0);
+
+        auto* teksJudul = scenePeta_->addSimpleText(judul, fontJudulWilayah);
+        teksJudul->setBrush(QBrush(warnaBadgeTeks));
+        teksJudul->setPos(badgeRect.left() + (subWilayah ? 9.0 : 12.0),
+                          badgeRect.top() + (subWilayah ? 3.5 : 5.0));
+        teksJudul->setZValue(subWilayah ? -8.3 : -8.5);
+
+        areaTerpakai.push_back(badgeRect.adjusted(-8.0, -8.0, 8.0, 8.0));
+    };
+
+    const QRectF rectSumatera(25.0, 25.0, 1185.0, 1430.0);
+    const QRectF rectSumutToba(50.0, 95.0, 515.0, 790.0);
+    const QRectF rectMedan(590.0, 95.0, 595.0, 790.0);
+    const QRectF rectSumbarSumsel(50.0, 910.0, 1135.0, 520.0);
+
+    const QRectF rectJawaBali(1260.0, 25.0, 1315.0, 1430.0);
+    const QRectF rectJabodetabekJabar(1285.0, 95.0, 865.0, 590.0);
+    const QRectF rectDiyJateng(1285.0, 710.0, 545.0, 720.0);
+    const QRectF rectJatimBali(1855.0, 710.0, 695.0, 720.0);
+
+    if (isDarkMode_) {
+        gambarKotakWilayah(rectSumatera, "WILAYAH SUMATERA",
+                           QColor(16, 185, 129, 14), QColor("#10B981"),
+                           QColor("#064E3B"), QColor("#6EE7B7"), false);
+        gambarKotakWilayah(rectSumutToba, "Danau Toba & Tanah Karo (Sumut)",
+                           QColor(16, 185, 129, 18), QColor("#34D399"),
+                           QColor("#065F46"), QColor("#A7F3D0"), true);
+        gambarKotakWilayah(rectMedan, "Kota Medan",
+                           QColor(245, 158, 11, 16), QColor("#F59E0B"),
+                           QColor("#451A03"), QColor("#FDE68A"), true);
+        gambarKotakWilayah(rectSumbarSumsel, "Sumatera Barat & Sumatera Selatan",
+                           QColor(20, 184, 166, 16), QColor("#2DD4BF"),
+                           QColor("#134E4A"), QColor("#99F6E4"), true);
+
+        gambarKotakWilayah(rectJawaBali, "WILAYAH JAWA & BALI",
+                           QColor(56, 189, 248, 14), QColor("#38BDF8"),
+                           QColor("#0C4A6E"), QColor("#7DD3FC"), false);
+        gambarKotakWilayah(rectJabodetabekJabar, "Jabodetabek & Jawa Barat",
+                           QColor(59, 130, 246, 18), QColor("#60A5FA"),
+                           QColor("#1E3A8A"), QColor("#BFDBFE"), true);
+        gambarKotakWilayah(rectDiyJateng, "DIY & Jawa Tengah",
+                           QColor(168, 85, 247, 16), QColor("#C084FC"),
+                           QColor("#3B0764"), QColor("#E9D5FF"), true);
+        gambarKotakWilayah(rectJatimBali, "Jawa Timur & Bali",
+                           QColor(6, 182, 212, 16), QColor("#22D3EE"),
+                           QColor("#164E63"), QColor("#A5F3FC"), true);
+    } else {
+        gambarKotakWilayah(rectSumatera, "WILAYAH SUMATERA",
+                           QColor(236, 253, 245, 135), QColor("#10B981"),
+                           QColor("#D1FAE5"), QColor("#065F46"), false);
+        gambarKotakWilayah(rectSumutToba, "Danau Toba & Tanah Karo (Sumut)",
+                           QColor(209, 250, 229, 95), QColor("#059669"),
+                           QColor("#ECFDF5"), QColor("#047857"), true);
+        gambarKotakWilayah(rectMedan, "Kota Medan",
+                           QColor(254, 243, 199, 105), QColor("#D97706"),
+                           QColor("#FFFBEB"), QColor("#B45309"), true);
+        gambarKotakWilayah(rectSumbarSumsel, "Sumatera Barat & Sumatera Selatan",
+                           QColor(204, 251, 241, 95), QColor("#0D9488"),
+                           QColor("#F0FDFA"), QColor("#0F766E"), true);
+
+        gambarKotakWilayah(rectJawaBali, "WILAYAH JAWA & BALI",
+                           QColor(240, 249, 255, 145), QColor("#0284C7"),
+                           QColor("#E0F2FE"), QColor("#075985"), false);
+        gambarKotakWilayah(rectJabodetabekJabar, "Jabodetabek & Jawa Barat",
+                           QColor(219, 234, 254, 105), QColor("#2563EB"),
+                           QColor("#EFF6FF"), QColor("#1D4ED8"), true);
+        gambarKotakWilayah(rectDiyJateng, "DIY & Jawa Tengah",
+                           QColor(243, 232, 255, 105), QColor("#9333EA"),
+                           QColor("#FAF5FF"), QColor("#7E22CE"), true);
+        gambarKotakWilayah(rectJatimBali, "Jawa Timur & Bali",
+                           QColor(207, 250, 254, 105), QColor("#0891B2"),
+                           QColor("#ECFEFF"), QColor("#0E7490"), true);
+    }
 
     // Reservasi area legenda pojok kanan atas agar pill jarak tidak masuk ke area legenda
-    areaTerpakai.emplace_back(kSceneWidth - 360.0, 0.0, 360.0, 220.0);
+    areaTerpakai.emplace_back(kSceneWidth - 435.0, 0.0, 435.0, 240.0);
 
-    for (const std::string& nama : semuaLokasi) {
-        const std::string key = hurufKecil(nama);
+    for (const string& nama : semuaLokasi) {
+        const string key = hurufKecil(nama);
         const QPointF pusat = posisiNodeAktif_[key];
 
         InfoLabelNode info;
@@ -1397,7 +1625,7 @@ void MainWindow::renderGraph() {
     auto cariRectPillBebas = [&](const QPointF& p1, const QPointF& p2, qreal boxW, qreal boxH) {
         const qreal dx = p2.x() - p1.x();
         const qreal dy = p2.y() - p1.y();
-        const qreal panjang = std::hypot(dx, dy);
+        const qreal panjang = hypot(dx, dy);
         const QPointF normal = (panjang > 1e-3) ? QPointF(-dy / panjang, dx / panjang) : QPointF(0.0, -1.0);
 
         const double kandidatT[] = {0.50, 0.40, 0.60, 0.32, 0.68, 0.24, 0.76};
@@ -1442,8 +1670,8 @@ void MainWindow::renderGraph() {
             return StatusSisi::Rute;
         }
         if (sorotanAktif) {
-            const std::string ka = hurufKecil(jalan.asal);
-            const std::string kb = hurufKecil(jalan.tujuan);
+            const string ka = hurufKecil(jalan.asal);
+            const string kb = hurufKecil(jalan.tujuan);
             if (nodeSorotan_.count(ka) > 0 || nodeSorotan_.count(kb) > 0) {
                 return StatusSisi::Cari;
             }
@@ -1529,8 +1757,8 @@ void MainWindow::renderGraph() {
         }
     }
 
-    for (const std::string& nama : semuaLokasi) {
-        const std::string key = hurufKecil(nama);
+    for (const string& nama : semuaLokasi) {
+        const string key = hurufKecil(nama);
         const QPointF pusat = posisiNodeAktif_[key];
         const InfoLabelNode& info = infoNodeMap.at(key);
 
@@ -1658,8 +1886,8 @@ void MainWindow::sesuaikanTampilanGraph() {
     ui->graphicsViewPeta->fitInView(scenePeta_->sceneRect().adjusted(-20, -20, 20, 20), Qt::KeepAspectRatio);
 }
 
-void MainWindow::fokusKeNode(const std::string& namaLokasi) {
-    const std::string key = hurufKecil(namaLokasi);
+void MainWindow::fokusKeNode(const string& namaLokasi) {
+    const string key = hurufKecil(namaLokasi);
     auto it = posisiNodeAktif_.find(key);
     if (it == posisiNodeAktif_.end()) {
         return;
@@ -1750,9 +1978,17 @@ void MainWindow::onUrutkanClicked() {
     terapkanFilterDanUrutan();
 }
 
+void MainWindow::onAsalTextEdited(const QString& teks) {
+    perbaruiSaranCombo(completerAsal_, modelAsal_, teks, true);
+}
+
+void MainWindow::onTujuanTextEdited(const QString& teks) {
+    perbaruiSaranCombo(completerTujuan_, modelTujuan_, teks, true);
+}
+
 void MainWindow::onCariRuteClicked() {
-    const std::string asal = ui->comboAsal->currentText().toStdString();
-    const std::string tujuan = ui->comboTujuan->currentText().toStdString();
+    const string asal = selesaikanNamaLokasi(ui->comboAsal);
+    const string tujuan = selesaikanNamaLokasi(ui->comboTujuan);
 
     ruteTerakhir_ = peta_.cariRute(asal, tujuan);
     ruteSudahDicari_ = true;
@@ -1792,7 +2028,7 @@ void MainWindow::onTableRowDoubleClicked(int row, int /*column*/) {
     if (row < 0 || row >= static_cast<int>(daftarWisataTampil_.size())) {
         return;
     }
-    const std::string& nama = daftarWisataTampil_[static_cast<size_t>(row)].nama;
+    const string& nama = daftarWisataTampil_[static_cast<size_t>(row)].nama;
     nodeSorotan_.clear();
     nodeSorotan_.insert(hurufKecil(nama));
     renderGraph();
@@ -1807,7 +2043,7 @@ void MainWindow::onTambahAntreanClicked() {
         return;
     }
 
-    const std::string& nama = daftarWisataTampil_[static_cast<size_t>(baris)].nama;
+    const string& nama = daftarWisataTampil_[static_cast<size_t>(baris)].nama;
     if (antrean_.tambahAntrean(nama)) {
         perbaruiAntreanUI();
         statusBar()->showMessage(QString("\"%1\" ditambahkan ke antrean kunjungan (Queue).").arg(QString::fromStdString(nama)), 3000);
@@ -1816,12 +2052,198 @@ void MainWindow::onTambahAntreanClicked() {
     }
 }
 
+void MainWindow::onTambahDariTreeClicked() {
+    QTreeWidgetItem* item = ui->treeKategoriWidget->currentItem();
+    if (!item) {
+        statusBar()->showMessage("Pilih salah satu kategori atau tempat wisata pada Tree Kategori terlebih dahulu.", 3500);
+        return;
+    }
+
+    const QString tipe = item->data(0, Qt::UserRole + 1).toString();
+    const QString nilai = item->data(0, Qt::UserRole).toString();
+
+    if (tipe == "wisata") {
+        const string nama = nilai.toStdString();
+        if (antrean_.tambahAntrean(nama)) {
+            perbaruiAntreanUI();
+            nodeSorotan_.clear();
+            nodeSorotan_.insert(hurufKecil(nama));
+            renderGraph();
+            fokusKeNode(nama);
+            statusBar()->showMessage(QString("\"%1\" dari Tree Kategori dimasukkan ke antrean kunjungan.").arg(nilai), 3500);
+        } else {
+            statusBar()->showMessage("Antrean sudah penuh (maksimal 60 item).", 3000);
+        }
+        return;
+    }
+
+    if (tipe == "kategori") {
+        const vector<string> anggota = treeKategori_.daftarWisataDiKategori(nilai.toStdString());
+        int masuk = 0;
+        nodeSorotan_.clear();
+        for (const string& nama : anggota) {
+            if (antrean_.tambahAntrean(nama)) {
+                ++masuk;
+            }
+            nodeSorotan_.insert(hurufKecil(nama));
+        }
+        perbaruiAntreanUI();
+        renderGraph();
+        if (masuk > 0) {
+            statusBar()->showMessage(
+                QString("%1 destinasi dari kategori \"%2\" dimasukkan ke antrean.").arg(masuk).arg(nilai),
+                3500
+            );
+        } else {
+            statusBar()->showMessage("Antrean penuh atau kategori tidak memiliki anggota.", 3000);
+        }
+        return;
+    }
+
+    statusBar()->showMessage("Pilih simpul kategori atau destinasi di dalam Tree Kategori.", 3000);
+}
+
+void MainWindow::onTambahWisataClicked() {
+    QDialog dialog(this);
+    dialog.setWindowTitle("Tambah Data Wisata ke Tree & Peta");
+    dialog.setMinimumWidth(400);
+
+    auto* form = new QFormLayout(&dialog);
+    form->setSpacing(10);
+
+    auto* editNama = new QLineEdit(&dialog);
+    editNama->setPlaceholderText("Contoh: Air Terjun Dua Warna");
+
+    auto* comboKat = new QComboBox(&dialog);
+    comboKat->setEditable(true);
+    for (const string& kat : treeKategori_.daftarKategori()) {
+        comboKat->addItem(QString::fromStdString(kat));
+    }
+    if (QTreeWidgetItem* terpilih = ui->treeKategoriWidget->currentItem()) {
+        const QString tipe = terpilih->data(0, Qt::UserRole + 1).toString();
+        const QString val = terpilih->data(0, Qt::UserRole).toString();
+        if (tipe == "kategori") {
+            comboKat->setCurrentText(val);
+        } else if (tipe == "wisata" && terpilih->parent()) {
+            comboKat->setCurrentText(terpilih->parent()->data(0, Qt::UserRole).toString());
+        }
+    }
+
+    auto* spinRating = new QDoubleSpinBox(&dialog);
+    spinRating->setRange(0.0, 5.0);
+    spinRating->setSingleStep(0.1);
+    spinRating->setValue(4.6);
+
+    auto* spinJarak = new QDoubleSpinBox(&dialog);
+    spinJarak->setRange(0.1, 5000.0);
+    spinJarak->setSingleStep(1.0);
+    spinJarak->setValue(15.0);
+
+    auto* comboWilayah = new QComboBox(&dialog);
+    comboWilayah->addItem("Sumatera - Kota Medan", "medan");
+    comboWilayah->addItem("Sumatera - Danau Toba & Karo", "toba");
+    comboWilayah->addItem("Sumatera - Sumbar & Sumsel", "sumbar");
+    comboWilayah->addItem("Jawa - Jabodetabek & Jabar", "jabar");
+    comboWilayah->addItem("Jawa - DIY & Jawa Tengah", "jateng");
+    comboWilayah->addItem("Jawa & Bali - Jatim & Bali", "jatimbali");
+
+    auto* comboHubung = new QComboBox(&dialog);
+    comboHubung->addItem("(Tidak dihubungkan dulu)", "");
+    for (const string& lok : peta_.daftarLokasi()) {
+        comboHubung->addItem(QString::fromStdString(lok), QString::fromStdString(lok));
+    }
+
+    auto* spinJarakJalan = new QDoubleSpinBox(&dialog);
+    spinJarakJalan->setRange(1.0, 5000.0);
+    spinJarakJalan->setDecimals(0);
+    spinJarakJalan->setValue(10.0);
+
+    form->addRow("Nama Wisata:", editNama);
+    form->addRow("Kategori (Tree):", comboKat);
+    form->addRow("Rating (0 - 5):", spinRating);
+    form->addRow("Jarak Pengguna (km):", spinJarak);
+    form->addRow("Kotak Wilayah Peta:", comboWilayah);
+    form->addRow("Hubungkan Jalur ke:", comboHubung);
+    form->addRow("Jarak Jalur (km):", spinJarakJalan);
+
+    auto* tombolBox = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(tombolBox, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(tombolBox, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    form->addRow(tombolBox);
+
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+
+    const string namaBaru = editNama->text().trimmed().toStdString();
+    const string kategoriBaru = comboKat->currentText().trimmed().toStdString();
+    if (namaBaru.empty() || kategoriBaru.empty()) {
+        QMessageBox::warning(this, "Input Tidak Lengkap", "Nama wisata dan kategori tidak boleh kosong.");
+        return;
+    }
+
+    const string keyBaru = hurufKecil(namaBaru);
+    for (const TempatWisata& w : daftarWisata_) {
+        if (hurufKecil(w.nama) == keyBaru) {
+            QMessageBox::information(this, "Sudah Terdaftar", "Tempat wisata dengan nama tersebut sudah ada.");
+            return;
+        }
+    }
+
+    TempatWisata wisataBaru;
+    wisataBaru.id = idBerikutnya_++;
+    wisataBaru.nama = namaBaru;
+    wisataBaru.kategori = kategoriBaru;
+    wisataBaru.rating = spinRating->value();
+    wisataBaru.jarak = spinJarak->value();
+
+    daftarWisata_.push_back(wisataBaru);
+    linkedList_.tambah(wisataBaru);
+    peta_.tambahLokasi(wisataBaru.nama);
+
+    if (!treeKategori_.cariKategori(wisataBaru.kategori)) {
+        treeKategori_.tambahKategori(wisataBaru.kategori);
+    }
+    treeKategori_.tambahWisataKeKategori(wisataBaru.kategori, wisataBaru.nama);
+
+    const string hubungKe = comboHubung->currentData().toString().toStdString();
+    if (!hubungKe.empty()) {
+        peta_.tambahJalan(wisataBaru.nama, hubungKe, static_cast<long long>(spinJarakJalan->value()));
+    }
+
+    // Tempatkan koordinat node baru di dalam kotak sub-wilayah yang dipilih
+    const QString wilayahDipilih = comboWilayah->currentData().toString();
+    const size_t indeksBaru = daftarWisata_.size();
+    const qreal offX = static_cast<qreal>((indeksBaru * 137) % 340);
+    const qreal offY = static_cast<qreal>((indeksBaru * 193) % 340);
+
+    if (wilayahDipilih == "medan") {
+        koordinatNode_[keyBaru] = QPointF(680.0 + offX, 210.0 + offY);
+    } else if (wilayahDipilih == "toba") {
+        koordinatNode_[keyBaru] = QPointF(140.0 + (offX * 0.8), 210.0 + offY);
+    } else if (wilayahDipilih == "sumbar") {
+        koordinatNode_[keyBaru] = QPointF(180.0 + (offX * 2.0), 1020.0 + (offY * 0.7));
+    } else if (wilayahDipilih == "jabar") {
+        koordinatNode_[keyBaru] = QPointF(1380.0 + (offX * 1.4), 210.0 + (offY * 0.9));
+    } else if (wilayahDipilih == "jateng") {
+        koordinatNode_[keyBaru] = QPointF(1380.0 + (offX * 0.8), 830.0 + offY);
+    } else {
+        koordinatNode_[keyBaru] = QPointF(1950.0 + (offX * 1.1), 830.0 + offY);
+    }
+
+    nodeSorotan_.clear();
+    nodeSorotan_.insert(keyBaru);
+    refreshSemuaWidget();
+    fokusKeNode(wisataBaru.nama);
+    statusBar()->showMessage(QString("\"%1\" berhasil ditambahkan ke kategori \"%2\" dan Peta.").arg(QString::fromStdString(namaBaru), QString::fromStdString(kategoriBaru)), 4000);
+}
+
 void MainWindow::onProsesAntreanClicked() {
     if (antrean_.kosong()) {
         statusBar()->showMessage("Antrean kunjungan masih kosong.", 2500);
         return;
     }
-    const std::string terdepan = antrean_.depan();
+    const string terdepan = antrean_.depan();
     antrean_.prosesAntrean();
     perbaruiAntreanUI();
 
@@ -1852,7 +2274,7 @@ void MainWindow::onTreeItemClicked(QTreeWidgetItem* item, int /*column*/) {
         }
         statusBar()->showMessage(QString("Menyorot kategori \"%1\" di tabel dan peta.").arg(nilai), 3000);
     } else if (tipe == "wisata") {
-        const std::string nama = nilai.toStdString();
+        const string nama = nilai.toStdString();
         nodeSorotan_.clear();
         nodeSorotan_.insert(hurufKecil(nama));
         renderGraph();

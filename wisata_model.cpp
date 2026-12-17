@@ -6,9 +6,11 @@
 #include <stack>
 #include <utility>
 
-std::string hurufKecil(std::string teks) {
+using namespace std;
+
+string hurufKecil(string teks) {
     for (char& ch : teks) {
-        ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
     }
     return teks;
 }
@@ -19,20 +21,20 @@ void PetaWisata::bersihkan() {
     adjList_.clear();
 }
 
-std::string PetaWisata::rapikanSpasi(const std::string& teks) {
+string PetaWisata::rapikanSpasi(const string& teks) {
     size_t awal = 0;
-    while (awal < teks.size() && std::isspace(static_cast<unsigned char>(teks[awal]))) {
+    while (awal < teks.size() && isspace(static_cast<unsigned char>(teks[awal]))) {
         ++awal;
     }
     size_t akhir = teks.size();
-    while (akhir > awal && std::isspace(static_cast<unsigned char>(teks[akhir - 1]))) {
+    while (akhir > awal && isspace(static_cast<unsigned char>(teks[akhir - 1]))) {
         --akhir;
     }
     return teks.substr(awal, akhir - awal);
 }
 
-std::string PetaWisata::daftarkanLokasi(const std::string& namaAsli) {
-    const std::string key = hurufKecil(namaAsli);
+string PetaWisata::daftarkanLokasi(const string& namaAsli) {
+    const string key = hurufKecil(namaAsli);
     if (namaAsli_.find(key) == namaAsli_.end()) {
         namaAsli_.emplace(key, namaAsli);
         urutanLokasi_.push_back(key);
@@ -41,8 +43,8 @@ std::string PetaWisata::daftarkanLokasi(const std::string& namaAsli) {
     return key;
 }
 
-bool PetaWisata::tambahLokasi(const std::string& nama) {
-    const std::string rapi = rapikanSpasi(nama);
+bool PetaWisata::tambahLokasi(const string& nama) {
+    const string rapi = rapikanSpasi(nama);
     if (rapi.empty()) {
         return false;
     }
@@ -50,25 +52,25 @@ bool PetaWisata::tambahLokasi(const std::string& nama) {
     return true;
 }
 
-bool PetaWisata::tambahJalan(const std::string& asal, const std::string& tujuan, long long jarak) {
+bool PetaWisata::tambahJalan(const string& asal, const string& tujuan, long long jarak) {
     if (jarak < 0) {
         return false;
     }
 
-    const std::string asalRapi = rapikanSpasi(asal);
-    const std::string tujuanRapi = rapikanSpasi(tujuan);
+    const string asalRapi = rapikanSpasi(asal);
+    const string tujuanRapi = rapikanSpasi(tujuan);
     if (asalRapi.empty() || tujuanRapi.empty()) {
         return false;
     }
 
-    const std::string keyAsal = daftarkanLokasi(asalRapi);
-    const std::string keyTujuan = daftarkanLokasi(tujuanRapi);
+    const string keyAsal = daftarkanLokasi(asalRapi);
+    const string keyTujuan = daftarkanLokasi(tujuanRapi);
 
     if (keyAsal == keyTujuan) {
         return true;
     }
 
-    auto tambahAtauPerbarui = [](std::vector<Sisi>& sisiList, const std::string& targetKey, long long bobot) {
+    auto tambahAtauPerbarui = [](vector<Sisi>& sisiList, const string& targetKey, long long bobot) {
         for (Sisi& sisi : sisiList) {
             if (sisi.tujuanKey == targetKey) {
                 if (bobot < sisi.jarak) {
@@ -85,18 +87,18 @@ bool PetaWisata::tambahJalan(const std::string& asal, const std::string& tujuan,
     return true;
 }
 
-bool PetaWisata::cekLokasi(const std::string& nama) const {
-    const std::string rapi = rapikanSpasi(nama);
+bool PetaWisata::cekLokasi(const string& nama) const {
+    const string rapi = rapikanSpasi(nama);
     if (rapi.empty()) {
         return false;
     }
     return namaAsli_.find(hurufKecil(rapi)) != namaAsli_.end();
 }
 
-std::vector<std::string> PetaWisata::daftarLokasi() const {
-    std::vector<std::string> hasil;
+vector<string> PetaWisata::daftarLokasi() const {
+    vector<string> hasil;
     hasil.reserve(urutanLokasi_.size());
-    for (const std::string& key : urutanLokasi_) {
+    for (const string& key : urutanLokasi_) {
         auto it = namaAsli_.find(key);
         if (it != namaAsli_.end()) {
             hasil.push_back(it->second);
@@ -105,9 +107,9 @@ std::vector<std::string> PetaWisata::daftarLokasi() const {
     return hasil;
 }
 
-std::vector<JalanWisata> PetaWisata::daftarJalan() const {
-    std::vector<JalanWisata> hasil;
-    for (const std::string& keyAsal : urutanLokasi_) {
+vector<JalanWisata> PetaWisata::daftarJalan() const {
+    vector<JalanWisata> hasil;
+    for (const string& keyAsal : urutanLokasi_) {
         auto adjIt = adjList_.find(keyAsal);
         if (adjIt == adjList_.end()) {
             continue;
@@ -125,16 +127,16 @@ std::vector<JalanWisata> PetaWisata::daftarJalan() const {
     return hasil;
 }
 
-HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujuan) const {
+HasilRute PetaWisata::cariRute(const string& asal, const string& tujuan) const {
     HasilRute hasil;
-    const std::string asalRapi = rapikanSpasi(asal);
-    const std::string tujuanRapi = rapikanSpasi(tujuan);
+    const string asalRapi = rapikanSpasi(asal);
+    const string tujuanRapi = rapikanSpasi(tujuan);
     if (asalRapi.empty() || tujuanRapi.empty()) {
         return hasil;
     }
 
-    const std::string keyAsal = hurufKecil(asalRapi);
-    const std::string keyTujuan = hurufKecil(tujuanRapi);
+    const string keyAsal = hurufKecil(asalRapi);
+    const string keyTujuan = hurufKecil(tujuanRapi);
 
     if (namaAsli_.find(keyAsal) == namaAsli_.end() ||
         namaAsli_.find(keyTujuan) == namaAsli_.end()) {
@@ -148,8 +150,8 @@ HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujua
         return hasil;
     }
 
-    std::unordered_map<std::string, long long> jarakMin;
-    std::unordered_map<std::string, std::string> induk;
+    unordered_map<string, long long> jarakMin;
+    unordered_map<string, string> induk;
     jarakMin.reserve(namaAsli_.size());
 
     for (const auto& entry : namaAsli_) {
@@ -157,11 +159,11 @@ HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujua
     }
     jarakMin[keyAsal] = 0;
 
-    using NodeAntrean = std::pair<long long, std::string>;
+    using NodeAntrean = pair<long long, string>;
     auto komparator = [](const NodeAntrean& a, const NodeAntrean& b) {
         return a.first > b.first;
     };
-    std::priority_queue<NodeAntrean, std::vector<NodeAntrean>, decltype(komparator)> antrean(komparator);
+    priority_queue<NodeAntrean, vector<NodeAntrean>, decltype(komparator)> antrean(komparator);
     antrean.push({0, keyAsal});
 
     while (!antrean.empty()) {
@@ -203,8 +205,8 @@ HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujua
     }
 
     // Rekonstruksi jalur aman menggunakan Stack (LIFO) dengan batas iterasi maksimum jumlah simpul
-    std::stack<std::string> tumpukanJalur;
-    std::string posisi = keyTujuan;
+    stack<string> tumpukanJalur;
+    string posisi = keyTujuan;
     const size_t batasLangkah = namaAsli_.size();
 
     for (size_t langkah = 0; langkah < batasLangkah; ++langkah) {
@@ -230,7 +232,7 @@ HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujua
 
     hasil.jalur.reserve(tumpukanJalur.size());
     while (!tumpukanJalur.empty()) {
-        hasil.jalur.push_back(std::move(tumpukanJalur.top()));
+        hasil.jalur.push_back(move(tumpukanJalur.top()));
         tumpukanJalur.pop();
     }
 
@@ -242,7 +244,7 @@ HasilRute PetaWisata::cariRute(const std::string& asal, const std::string& tujua
 namespace {
 
 template <typename Comparator>
-void selectionSortWisata(std::vector<TempatWisata>& data, Comparator lebihUnggul) {
+void selectionSortWisata(vector<TempatWisata>& data, Comparator lebihUnggul) {
     const size_t n = data.size();
     for (size_t i = 0; i + 1 < n; ++i) {
         size_t indeksTerpilih = i;
@@ -252,14 +254,14 @@ void selectionSortWisata(std::vector<TempatWisata>& data, Comparator lebihUnggul
             }
         }
         if (indeksTerpilih != i) {
-            std::swap(data[i], data[indeksTerpilih]);
+            swap(data[i], data[indeksTerpilih]);
         }
     }
 }
 
-bool hanyaSpasi(const std::string& teks) {
+bool hanyaSpasi(const string& teks) {
     for (char ch : teks) {
-        if (!std::isspace(static_cast<unsigned char>(ch))) {
+        if (!isspace(static_cast<unsigned char>(ch))) {
             return false;
         }
     }
@@ -268,46 +270,76 @@ bool hanyaSpasi(const std::string& teks) {
 
 } // namespace
 
-void sortingRating(std::vector<TempatWisata>& data, bool ascending) {
+void sortingRating(vector<TempatWisata>& data, bool ascending) {
     selectionSortWisata(data, [ascending](const TempatWisata& a, const TempatWisata& b) {
         return ascending ? (a.rating < b.rating) : (a.rating > b.rating);
     });
 }
 
-void sortingJarak(std::vector<TempatWisata>& data, bool ascending) {
+void sortingJarak(vector<TempatWisata>& data, bool ascending) {
     selectionSortWisata(data, [ascending](const TempatWisata& a, const TempatWisata& b) {
         return ascending ? (a.jarak < b.jarak) : (a.jarak > b.jarak);
     });
 }
 
-void sortingAbjad(std::vector<TempatWisata>& data, bool ascending) {
+void sortingAbjad(vector<TempatWisata>& data, bool ascending) {
     selectionSortWisata(data, [ascending](const TempatWisata& a, const TempatWisata& b) {
-        const std::string namaA = hurufKecil(a.nama);
-        const std::string namaB = hurufKecil(b.nama);
+        const string namaA = hurufKecil(a.nama);
+        const string namaB = hurufKecil(b.nama);
         return ascending ? (namaA < namaB) : (namaA > namaB);
     });
 }
 
-std::vector<TempatWisata> cariWisata(const std::vector<TempatWisata>& data, const std::string& keyword) {
+vector<TempatWisata> cariWisata(const vector<TempatWisata>& data, const string& keyword) {
     if (keyword.empty() || hanyaSpasi(keyword)) {
         return {};
     }
 
     size_t awal = 0;
-    while (awal < keyword.size() && std::isspace(static_cast<unsigned char>(keyword[awal]))) {
+    while (awal < keyword.size() && isspace(static_cast<unsigned char>(keyword[awal]))) {
         ++awal;
     }
     size_t akhir = keyword.size();
-    while (akhir > awal && std::isspace(static_cast<unsigned char>(keyword[akhir - 1]))) {
+    while (akhir > awal && isspace(static_cast<unsigned char>(keyword[akhir - 1]))) {
         --akhir;
     }
-    const std::string kunci = hurufKecil(keyword.substr(awal, akhir - awal));
+    const string kunci = hurufKecil(keyword.substr(awal, akhir - awal));
 
-    std::vector<TempatWisata> hasil;
+    vector<TempatWisata> hasil;
     for (const TempatWisata& wisata : data) {
-        if (hurufKecil(wisata.nama).find(kunci) != std::string::npos) {
+        if (hurufKecil(wisata.nama).find(kunci) != string::npos) {
             hasil.push_back(wisata);
         }
     }
     return hasil;
+}
+
+vector<string> cariLokasiTerurut(const vector<string>& lokasi, const string& keyword) {
+    if (keyword.empty() || hanyaSpasi(keyword)) {
+        return lokasi;
+    }
+
+    size_t awal = 0;
+    while (awal < keyword.size() && isspace(static_cast<unsigned char>(keyword[awal]))) {
+        ++awal;
+    }
+    size_t akhir = keyword.size();
+    while (akhir > awal && isspace(static_cast<unsigned char>(keyword[akhir - 1]))) {
+        --akhir;
+    }
+    const string kunci = hurufKecil(keyword.substr(awal, akhir - awal));
+
+    vector<string> cocokAwalan;
+    vector<string> cocokMengandung;
+    for (const string& nama : lokasi) {
+        const string namaKecil = hurufKecil(nama);
+        if (namaKecil.rfind(kunci, 0) == 0) {
+            cocokAwalan.push_back(nama);
+        } else if (namaKecil.find(kunci) != string::npos) {
+            cocokMengandung.push_back(nama);
+        }
+    }
+
+    cocokAwalan.insert(cocokAwalan.end(), cocokMengandung.begin(), cocokMengandung.end());
+    return cocokAwalan;
 }

@@ -61,4 +61,7 @@ void sortingAbjad(std::vector<TempatWisata>& data, bool ascending = true);
 // Linear Search (case-insensitive; mengembalikan kosong jika keyword kosong/hanya spasi)
 std::vector<TempatWisata> cariWisata(const std::vector<TempatWisata>& data, const std::string& keyword);
 
+// Pencarian nama lokasi untuk combo box asal/tujuan (case-insensitive, prioritas awalan/prefix terlebih dahulu)
+std::vector<std::string> cariLokasiTerurut(const std::vector<std::string>& lokasi, const std::string& keyword);
+
 #endif // WISATA_MODEL_H

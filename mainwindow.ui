@@ -37,30 +37,36 @@
      <number>12</number>
     </property>
     <item>
-     <widget class="QFrame" name="frameTopBar">
-      <property name="frameShape">
-       <enum>QFrame::Shape::StyledPanel</enum>
+     <layout class="QHBoxLayout" name="layoutHeaderRow" stretch="1,0">
+      <property name="spacing">
+       <number>10</number>
       </property>
-      <layout class="QHBoxLayout" name="layoutTopBar">
-       <property name="spacing">
-        <number>12</number>
-       </property>
-       <property name="leftMargin">
-        <number>16</number>
-       </property>
-       <property name="topMargin">
-        <number>10</number>
-       </property>
-       <property name="rightMargin">
-        <number>16</number>
-       </property>
-       <property name="bottomMargin">
-        <number>10</number>
-       </property>
-       <item>
+      <item>
+       <widget class="QFrame" name="frameTopBar">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
         <layout class="QVBoxLayout" name="layoutAppTitle">
          <property name="spacing">
           <number>2</number>
+         </property>
+         <property name="leftMargin">
+          <number>16</number>
+         </property>
+         <property name="topMargin">
+          <number>10</number>
+         </property>
+         <property name="rightMargin">
+          <number>16</number>
+         </property>
+         <property name="bottomMargin">
+          <number>10</number>
          </property>
          <item>
           <widget class="QLabel" name="labelAppJudul">
@@ -77,38 +83,58 @@
           </widget>
          </item>
         </layout>
-       </item>
-       <item>
-        <spacer name="spacerTopBar">
-         <property name="orientation">
-          <enum>Qt::Orientation::Horizontal</enum>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="frameThemeBox">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::StyledPanel</enum>
+        </property>
+        <layout class="QHBoxLayout" name="layoutThemeBox">
+         <property name="leftMargin">
+          <number>12</number>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>40</width>
-           <height>20</height>
-          </size>
+         <property name="topMargin">
+          <number>10</number>
          </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QPushButton" name="btnTheme">
-         <property name="cursor">
-          <cursorShape>PointingHandCursor</cursorShape>
+         <property name="rightMargin">
+          <number>12</number>
          </property>
-         <property name="toolTip">
-          <string>Ubah tampilan antara Light Mode dan Dark Mode</string>
+         <property name="bottomMargin">
+          <number>10</number>
          </property>
-         <property name="text">
-          <string>Dark Mode</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </widget>
+         <item>
+          <widget class="QPushButton" name="btnTheme">
+           <property name="cursor">
+            <cursorShape>PointingHandCursor</cursorShape>
+           </property>
+           <property name="toolTip">
+            <string>Ubah tampilan antara Light Mode dan Dark Mode</string>
+           </property>
+           <property name="text">
+            <string>Dark Mode</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
     </item>
     <item>
      <widget class="QSplitter" name="splitterUtama">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>0</horstretch>
+        <verstretch>1</verstretch>
+       </sizepolicy>
+      </property>
       <property name="orientation">
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
@@ -375,11 +401,57 @@
               <number>4</number>
              </property>
              <item>
-              <widget class="QLabel" name="labelJudulTree">
-               <property name="text">
-                <string>Tree Kategori Wisata (Klik untuk sorot di peta)</string>
+              <layout class="QHBoxLayout" name="layoutHeaderTree">
+               <property name="spacing">
+                <number>6</number>
                </property>
-              </widget>
+               <item>
+                <widget class="QLabel" name="labelJudulTree">
+                 <property name="text">
+                  <string>Tree Kategori Wisata</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <spacer name="spacerTreeHeader">
+                 <property name="orientation">
+                  <enum>Qt::Orientation::Horizontal</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>12</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                </spacer>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnTambahWisata">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="toolTip">
+                  <string>Tambah data tempat wisata baru ke kategori terpilih di Tree</string>
+                 </property>
+                 <property name="text">
+                  <string>+ Tambah Data</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QPushButton" name="btnTambahDariTree">
+                 <property name="cursor">
+                  <cursorShape>PointingHandCursor</cursorShape>
+                 </property>
+                 <property name="toolTip">
+                  <string>Masukkan destinasi atau kategori terpilih dari Tree ke dalam Antrean (Queue)</string>
+                 </property>
+                 <property name="text">
+                  <string>+ Masukkan ke Antrean</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
              </item>
              <item>
               <widget class="QTreeWidget" name="treeKategoriWidget">

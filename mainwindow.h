@@ -6,9 +6,11 @@
 #include "tree_kategori.h"
 #include "wisata_model.h"
 
+#include <QCompleter>
 #include <QGraphicsScene>
 #include <QMainWindow>
 #include <QPointF>
+#include <QStringListModel>
 #include <QTreeWidgetItem>
 #include <set>
 #include <string>
@@ -39,12 +41,16 @@ private slots:
     void onKategoriChanged(int index);
     void onUrutkanClicked();
     void onCariRuteClicked();
+    void onAsalTextEdited(const QString& teks);
+    void onTujuanTextEdited(const QString& teks);
     void onThemeToggled();
     void onZoomInClicked();
     void onZoomOutClicked();
     void onZoomFitClicked();
     void onTableRowDoubleClicked(int row, int column);
     void onTambahAntreanClicked();
+    void onTambahDariTreeClicked();
+    void onTambahWisataClicked();
     void onProsesAntreanClicked();
     void onBersihkanAntreanClicked();
     void onTreeItemClicked(QTreeWidgetItem* item, int column);
@@ -68,6 +74,9 @@ private:
     void perbaruiTreeKategoriUI();
     void perbaruiAntreanUI();
     void perbaruiLabelHasilRute();
+    void setupComboSearch(class QComboBox* combo, QCompleter* completer, QStringListModel* model, const QString& placeholder);
+    void perbaruiSaranCombo(QCompleter* completer, QStringListModel* model, const QString& teks, bool tampilkanPopup);
+    std::string selesaikanNamaLokasi(class QComboBox* combo) const;
     void renderGraph();
     void sesuaikanTampilanGraph();
     void fokusKeNode(const std::string& namaLokasi);
@@ -75,6 +84,10 @@ private:
 
     Ui::MainWindow* ui = nullptr;
     QGraphicsScene* scenePeta_ = nullptr;
+    QCompleter* completerAsal_ = nullptr;
+    QCompleter* completerTujuan_ = nullptr;
+    QStringListModel* modelAsal_ = nullptr;
+    QStringListModel* modelTujuan_ = nullptr;
 
     std::vector<TempatWisata> daftarWisata_;
     std::vector<TempatWisata> daftarWisataTampil_;

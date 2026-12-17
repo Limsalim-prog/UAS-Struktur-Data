@@ -1,0 +1,290 @@
+================================================================================
+REKAP PEMBAGIAN TUGAS KODE & AUDIT LINE-BY-LINE
+Project   : Parawisata_Strukdat (Qt Widgets C++17 / CMake / Qt 6)
+Workspace : D:\CodeTOO\QT
+================================================================================
+
+Ringkasan Struktur File Aktif di Project (CMakeLists.txt Baris 15-25):
+- main.cpp          (12 baris)    : Entry point QApplication
+- wisata_model.h    (67 baris)    : Deklarasi struct, Graph (PetaWisata), Sorting, Searching
+- wisata_model.cpp  (345 baris)   : Implementasi Graph/Dijkstra, Selection Sort, Linear Search
+- linked_list.h     (111 baris)   : Implementasi Singly Linked List (LinkedListWisata)
+- queue_wisata.h    (74 baris)    : Implementasi FIFO Queue (QueueWisata)
+- tree_kategori.h   (162 baris)   : Implementasi N-ary Tree (TreeKategori)
+- mainwindow.h      (111 baris)   : Header MainWindow, slot UI, & state struktur data
+- mainwindow.ui     (871 baris)   : Desain tata letak Qt Widgets (UI XML)
+- mainwindow.cpp    (2284 baris)  : Implementasi UI, QSS tema, Graph View, & titik integrasi
+- CMakeLists.txt    (34 baris)    : Konfigurasi build target Parawisata_Strukdat
+
+================================================================================
+1. MATERI 1 — SORTING (NADHIF) [LOCKED KE BAGIAN SORTING]
+================================================================================
+Tanggung jawab: Seluruh algoritma pengurutan data wisata (Selection Sort),
+dukungan arah Ascending/Descending, serta integrasi trigger pengurutan dari UI.
+
+A. Implementasi Algoritma & Deklarasi Model:
+- D:\CodeTOO\QT\wisata_model.h
+  * Baris 56-59   : Deklarasi fungsi sortingRating(), sortingJarak(), dan
+                    sortingAbjad() dengan parameter default `bool ascending = true`.
+- D:\CodeTOO\QT\wisata_model.cpp
+  * Baris 246-260 : Template helper `selectionSortWisata()` — implementasi
+                    algoritma Selection Sort O(n^2) dengan std::swap (swap)
+                    berbasis komparator fleksibel.
+  * Baris 273-277 : `sortingRating(data, ascending)` — mengurutkan berdasarkan
+                    field `rating` (Ascending / Descending).
+  * Baris 279-283 : `sortingJarak(data, ascending)` — mengurutkan berdasarkan
+                    field `jarak` pengguna dalam km (Ascending / Descending).
+  * Baris 285-291 : `sortingAbjad(data, ascending)` — mengurutkan nama wisata
+                    secara alfabetis case-insensitive menggunakan `hurufKecil()`.
+
+B. Titik Integrasi & Trigger di UI:
+- D:\CodeTOO\QT\mainwindow.ui
+  * Baris 281-296 : Combo box `comboKriteria`, combo box `comboArah`, dan
+                    tombol `btnUrutkan` ("Urutkan").
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 76      : Koneksi sinyal `ui->btnUrutkan` -> slot `onUrutkanClicked()`.
+  * Baris 103-105 : Pengaturan urutan awal saat startup (Rating Descending).
+  * Baris 456-461 : Pengisian opsi `comboKriteria` ("Rating", "Jarak", "Abjad")
+                    dan `comboArah` ("Ascending (A-Z / Terkecil)",
+                    "Descending (Z-A / Terbesar)").
+  * Baris 1128-1137: Bagian pengurutan di `terapkanFilterDanUrutan()` yang
+                    memanggil `sortingRating()`, `sortingJarak()`, atau
+                    `sortingAbjad()`, lalu memperbarui tabel di Baris 1139.
+  * Baris 1977-1979: Slot `MainWindow::onUrutkanClicked()`.
+
+================================================================================
+2. MATERI 2 — SEARCHING & SINGLY LINKED LIST (SANDI)
+================================================================================
+Tanggung jawab: Struktur data dasar entitas wisata, daftar berantai
+(LinkedListWisata), normalisasi teks, serta algoritma Linear Search dan
+pencarian prioritas awalan (prefix search) untuk filter & combo rute.
+
+A. Struct Entitas & Linked List:
+- D:\CodeTOO\QT\wisata_model.h
+  * Baris 9-15    : Struct `TempatWisata` (`nama`, `rating`, `jarak`, `id`,
+                    `kategori`).
+- D:\CodeTOO\QT\linked_list.h
+  * Baris 9-109   : Class `LinkedListWisata` (Singly Linked List, kapasitas
+                    `MAKS_NODE = 200`):
+                    - Baris 11-18   : `struct Node` (`data`, `next`).
+                    - Baris 24-31   : Konstruktor, pencegahan copy, destruktor.
+                    - Baris 33-51   : `tambah(wisata)` (insert tail).
+                    - Baris 53-75   : `hapus(id)` (delete node by ID).
+                    - Baris 77-84   : `tampilkan()`.
+                    - Baris 86-95   : `keVector()` untuk konversi ke vector.
+                    - Baris 97-108  : `bersihkan()` dan `ukuran()`.
+
+B. Algoritma Searching:
+- D:\CodeTOO\QT\wisata_model.h
+  * Baris 30      : Deklarasi `hurufKecil()`.
+  * Baris 62      : Deklarasi `cariWisata()` (Linear Search).
+  * Baris 65      : Deklarasi `cariLokasiTerurut()` (pencarian combo lokasi).
+- D:\CodeTOO\QT\wisata_model.cpp
+  * Baris 11-16   : `hurufKecil()` — normalisasi karakter ke lowercase aman
+                    (`static_cast<unsigned char>`).
+  * Baris 262-269 : `hanyaSpasi()` — validasi input kosong / whitespace.
+  * Baris 293-315 : `cariWisata()` — Linear Search O(n) case-insensitive
+                    (trim spasi + substring match; return kosong jika kosong).
+  * Baris 317-345 : `cariLokasiTerurut()` — pencarian lokasi case-insensitive
+                    dengan prioritas kecocokan awalan/prefix di urutan teratas
+                    (`rfind(kunci, 0) == 0`), diikuti hasil yang mengandung kata.
+
+C. Titik Integrasi di MainWindow:
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 71-74   : Koneksi `lineCari` (`textChanged`, `returnPressed`),
+                    `btnCari`, dan `btnReset`.
+  * Baris 78-89   : Koneksi pengetikan langsung pada `comboAsal` & `comboTujuan`
+                    ke `onAsalTextEdited`, `onTujuanTextEdited`, & `QCompleter`.
+  * Baris 125, 228: Sinkronisasi `linkedList_.bersihkan()` & `linkedList_.tambah()`.
+  * Baris 1107-1112: Pemanggilan `cariWisata()` pada `terapkanFilterDanUrutan()`.
+  * Baris 1237-1278: `perbaruiSaranCombo()` dan `selesaikanNamaLokasi()` yang
+                    memakai `cariLokasiTerurut()`.
+  * Baris 1318-1323: Tampilan jumlah node `linkedList_.ukuran()` pada
+                    `labelInfoLinkedList`.
+  * Baris 1918-1970: Slot `onCariTextChanged()`, `onCariClicked()`, `onResetClicked()`.
+
+D. Catatan Audit (Jujur):
+- `LinkedListWisata::hapus(id)` dan `LinkedListWisata::keVector()` sudah tersedia
+  dan terverifikasi di `linked_list.h`, namun di UI Qt saat ini `linkedList_` baru
+  dipakai untuk menampung/menyinkronkan seluruh 57 node (`tambah`, `bersihkan`,
+  `ukuran`)—belum ada tombol "Hapus Wisata" di antarmuka Qt.
+
+================================================================================
+3. MATERI 3 — TREE KATEGORI & FIFO QUEUE ANTREAN (NOPAL)
+================================================================================
+Tanggung jawab: Struktur data hierarki pohon untuk pengelompokan kategori
+wisata (`TreeKategori`) serta antrean kunjungan berbasis FIFO (`QueueWisata`).
+
+A. Struktur Data Tree Kategori:
+- D:\CodeTOO\QT\tree_kategori.h
+  * Baris 10-160  : Class `TreeKategori` (N-ary Tree dengan root `"Wisata"`):
+                    - Baris 12-18   : `struct Node` (`nama`, `vector<Node*> anak`).
+                    - Baris 24-74   : Helper rekursif `tampilkan()`, `cariNode()`,
+                                      `cariKategoriNode()`, dan `hapusSemua()`.
+                    - Baris 86-96   : `tambahKategori()` (maks 20 kategori, cek duplikat).
+                    - Baris 98-120  : `tambahWisataKeKategori()` (auto-create
+                                      kategori jika belum ada & cegah duplikat).
+                    - Baris 122-149 : `cariKategori()`, `daftarKategori()`,
+                                      `daftarWisataDiKategori()`.
+                    - Baris 151-159 : `bersihkan()` dan `tampilkanKategori()`.
+
+B. Struktur Data Queue Antrean Kunjungan:
+- D:\CodeTOO\QT\queue_wisata.h
+  * Baris 9-72    : Class `QueueWisata` (FIFO berbasis `std::queue<std::string>`,
+                    kapasitas `MAKS_ANTREAN = 60`):
+                    - Baris 15-21   : `tambahAntrean()` (Enqueue).
+                    - Baris 23-30   : `prosesAntrean()` (Dequeue).
+                    - Baris 32-34   : `depan()` (Peek elemen terdepan).
+                    - Baris 36-57   : `lihatAntrean()` & `daftarAntrean()`.
+                    - Baris 59-71   : `bersihkan()`, `kosong()`, `ukuran()`.
+
+C. Titik Integrasi di MainWindow:
+- D:\CodeTOO\QT\mainwindow.ui
+  * Baris 279     : `comboKategori` untuk filter tabel berdasarkan kategori.
+  * Baris 367-377 : Tombol `btnTambahAntrean` ("+ Antrean (Queue)").
+  * Baris 383-516 : Tab `tabStrukdat` ("Kategori (Tree) & Antrean") berisi
+                    `btnTambahWisata`, `btnTambahDariTree`, `treeKategoriWidget`,
+                    `btnProsesAntrean`, `btnBersihkanAntrean`, dan `listAntrean`.
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 95-100  : Koneksi tombol antrean, Tree, & klik item Tree.
+  * Baris 126-127, 231-234, 323-326: Pengisian awal `treeKategori_` dan 3 contoh
+                    antrean awal di `antrean_`.
+  * Baris 1187-1201: `perbaruiComboKategori()` dari `treeKategori_.daftarKategori()`.
+  * Baris 1280-1324: `perbaruiTreeKategoriUI()` dan `perbaruiAntreanUI()`.
+  * Baris 1972-1975: `onKategoriChanged()` untuk filter kategori real-time.
+  * Baris 2039-2284: `onTambahAntreanClicked()`, `onTambahDariTreeClicked()`,
+                    `onTambahWisataClicked()`, `onProsesAntreanClicked()`,
+                    `onBersihkanAntreanClicked()`, dan `onTreeItemClicked()`.
+
+D. Catatan Audit (Jujur):
+- Pohon yang diimplementasikan di `tree_kategori.h` adalah N-ary Tree sederhana
+  (Root `"Wisata"` -> Kategori -> Daftar Wisata), bukan Binary Search Tree (BST)
+  atau AVL Tree. Jika laporan/presentasi membahas BST khusus, perlu disesuaikan
+  penjelasannya bahwa implementasi aktual adalah General/N-ary Category Tree.
+- `QueueWisata` menggunakan antrean FIFO standar; sementara struktur Priority
+  Queue (Min-Heap) digunakan pada modul Graph/Dijkstra (Materi 4).
+
+================================================================================
+4. MATERI 4 — GRAPH, DIJKSTRA SHORTEST PATH, PRIORITY QUEUE & STACK (RAFLY)
+================================================================================
+Tanggung jawab: Pemodelan jaringan lokasi wisata sebagai Undirected Weighted
+Graph (Adjacency List), algoritma Dijkstra dengan Min-Heap (`priority_queue`),
+proteksi overflow, rekonstruksi jalur LIFO (`stack`), serta dataset graf.
+
+A. Struktur Data Graph & Algoritma Dijkstra:
+- D:\CodeTOO\QT\wisata_model.h
+  * Baris 17-27   : Struct `HasilRute` (`ditemukan`, `totalJarak`, `jalur`)
+                    dan struct `JalanWisata` (`asal`, `tujuan`, `jarak`).
+  * Baris 32-54   : Class `PetaWisata` menggunakan adjacency list
+                    (`unordered_map<string, vector<Sisi>> adjList_`), menyimpan
+                    nama asli di `namaAsli_` dan urutan simpul di `urutanLokasi_`.
+- D:\CodeTOO\QT\wisata_model.cpp
+  * Baris 18-44   : `bersihkan()`, `rapikanSpasi()`, `daftarkanLokasi()`.
+  * Baris 46-53   : `tambahLokasi()` — registrasi simpul secara case-insensitive.
+  * Baris 55-88   : `tambahJalan()` — penambahan sisi dua arah (undirected)
+                    dengan validasi jarak non-negatif & pembaruan bobot terkecil.
+  * Baris 90-128  : `cekLokasi()`, `daftarLokasi()`, `daftarJalan()`.
+  * Baris 130-242 : `cariRute(asal, tujuan)` — Algoritma Dijkstra:
+                    - Baris 153-160 : Inisialisasi jarak `LLONG_MAX` & asal = 0.
+                    - Baris 162-201 : Min-Heap `priority_queue` + relaksasi sisi
+                                      dengan proteksi overflow `LLONG_MAX`.
+                    - Baris 207-237 : Rekonstruksi jalur aman menggunakan LIFO
+                                      `stack<string>` dengan batas langkah maksimum.
+
+B. Dataset Awal Wisata & Jaringan Graf (57 Lokasi, 72 Jalur):
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 123-322 : `muatDataAwal()` — penggabungan 10 destinasi laporan +
+                    20 destinasi Nusantara + 30 destinasi Sumut/Medan (deduplikasi
+                    menjadi 57 destinasi unik) dan 72 jalur graf dua arah
+                    terhubung penuh (termasuk 12 jalur utama laporan & 11 jalur Medan).
+
+C. Titik Integrasi Rute di MainWindow:
+- D:\CodeTOO\QT\mainwindow.ui
+  * Baris 555-626 : `comboAsal`, `comboTujuan`, `btnCariRute`, `frameHasilRute`,
+                    dan `labelHasilRute`.
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 77, 107-116: Koneksi `btnCariRute` dan pencarian rute contoh awal
+                    `Malioboro -> Candi Prambanan` (19 km).
+  * Baris 1326-1372: `perbaruiLabelHasilRute()` menampilkan jalur & total jarak.
+  * Baris 1989-1998: Slot `onCariRuteClicked()` memanggil `peta_.cariRute()`.
+
+D. Catatan Audit (Jujur):
+- File referensi lama `D:\CodeTOO\File\peta_wisata.h` masih kosong (0 byte) dan
+  tidak dipakai oleh project Qt; seluruh implementasi graf yang aktif dan
+  teruji berada di `D:\CodeTOO\QT\wisata_model.h` dan `wisata_model.cpp`.
+
+================================================================================
+5. UI, VISUALISASI GRAPH & INTEGRASI APLIKASI (SALIM)
+================================================================================
+Tanggung jawab: Antarmuka desktop Qt Widgets, QSS Dark/Light Mode, tata letak
+responsif, visualisasi peta interaktif (`QGraphicsView`), legenda, zoom, dan
+orkestrasi seluruh event UI ke modul Materi 1-4.
+
+A. Entry Point & Konfigurasi Build:
+- D:\CodeTOO\QT\main.cpp
+  * Baris 1-12    : `main()` — inisialisasi `QApplication` dan menampilkan `MainWindow`.
+- D:\CodeTOO\QT\CMakeLists.txt
+  * Baris 1-34    : Konfigurasi C++17, `CMAKE_AUTOMOC/AUTOUIC/AUTORCC`, target
+                    `Parawisata_Strukdat`, serta linking `Qt6::Core` & `Qt6::Widgets`.
+
+B. Layout & Komponen Antarmuka:
+- D:\CodeTOO\QT\mainwindow.h
+  * Baris 1-111   : Deklarasi `MainWindow`, seluruh slot UI, enum `ArahLabel`,
+                    serta state widget dan koordinat graph.
+- D:\CodeTOO\QT\mainwindow.ui
+  * Baris 1-129   : Window utama, header bar terpisah (`frameTopBar` untuk
+                    judul/subjudul + `frameThemeBox` khusus tombol `btnTheme`).
+  * Baris 131-520 : `splitterUtama` & `panelKiri` (Tab `Daftar & Cari` serta
+                    Tab `Kategori (Tree) & Antrean`).
+  * Baris 521-871 : `panelKanan` (input rute, `frameHasilRute`, header kontrol
+                    zoom `+`/`-`/`Fit`, `graphicsViewPeta`, & overlay `frameLegenda`).
+
+C. Implementasi UI, Tema, & Visualisasi Graph:
+- D:\CodeTOO\QT\mainwindow.cpp
+  * Baris 38-55   : Konstanta kanvas graph (`2600x1480`) & helper UI.
+  * Baris 57-121  : Konstruktor `MainWindow` (setup UI, load data, pasang tema,
+                    dan koneksi seluruh signal-slot) & destruktor.
+  * Baris 328-446 : Pemetaan koordinat 57 node & `arahLabel_` per sub-wilayah.
+  * Baris 451-512 : `aturTampilan()` & `setupComboSearch()` (konfigurasi tabel 4
+                    kolom, ukuran tetap `btnTheme` & tombol zoom, `QCompleter`).
+  * Baris 514-1091: `terapkanTema()` — QSS lengkap untuk Dark Mode (`#0F172A` /
+                    `#1E293B`) dan Light Mode (`#F8FAFC` / `#FFFFFF`), mencakup
+                    header, tabel, tab, tree, list, combobox, scrollbar, & legenda.
+  * Baris 1093-1140: `refreshSemuaWidget()` & `terapkanFilterDanUrutan()` — pusat
+                    integrasi antara Searching (Sandi), Tree Filter (Nopal),
+                    Sorting (Nadhif), dan refresh tabel + graph.
+  * Baris 1142-1185: `perbaruiTabel()` (pewarnaan teks & format rating/jarak).
+  * Baris 1374-1879: `posisiNodeUntuk()` & `renderGraph()` — menggambar 2 kotak
+                    pulau utama (`WILAYAH SUMATERA` & `WILAYAH JAWA & BALI`),
+                    6 kotak sub-wilayah spesifik (`Danau Toba & Tanah Karo`,
+                    `Kota Medan`, `Sumatera Barat & Selatan`, `Jabodetabek & Jawa
+                    Barat`, `DIY & Jawa Tengah`, `Jawa Timur & Bali`), jalur
+                    normal/rute Dijkstra/sorotan cari, penempatan pill jarak
+                    anti-tumpang-tindih (`cariRectPillBebas`), dan simpul/label.
+  * Baris 1881-1916: `sesuaikanTampilanGraph()`, `fokusKeNode()`, `resizeEvent()`,
+                    dan `showEvent()`.
+  * Baris 2000-2037: `onThemeToggled()`, `onZoomInClicked()`, `onZoomOutClicked()`,
+                    `onZoomFitClicked()`, dan `onTableRowDoubleClicked()`.
+
+================================================================================
+CATATAN RINGKAS TITIK SAMBUNG ANTAR-ANGGOTA
+================================================================================
+1. UI (Salim) -> Materi 1 Sorting (Nadhif):
+   `MainWindow::terapkanFilterDanUrutan()` (mainwindow.cpp Baris 1131-1137)
+   memanggil `sortingRating()`, `sortingJarak()`, `sortingAbjad()` di
+   wisata_model.cpp (Baris 273-291).
+2. UI (Salim) -> Materi 2 Searching & Linked List (Sandi):
+   `MainWindow::terapkanFilterDanUrutan()` (Baris 1111) memanggil `cariWisata()`;
+   `perbaruiSaranCombo()` / `selesaikanNamaLokasi()` (Baris 1238, 1261, 1272)
+   memanggil `cariLokasiTerurut()`; `muatDataAwal()` & `onTambahWisataClicked()`
+   (Baris 228, 2201) mengisi `linkedList_`.
+3. UI (Salim) -> Materi 3 Tree & Queue (Nopal):
+   `muatDataAwal()`, `perbaruiTreeKategoriUI()`, `onTreeItemClicked()`, dan
+   `onTambahWisataClicked()` terhubung ke `treeKategori_`; sedangkan
+   `onTambahAntreanClicked()`, `onTambahDariTreeClicked()`, `onProsesAntreanClicked()`,
+   dan `onBersihkanAntreanClicked()` terhubung ke `antrean_`.
+4. UI (Salim) -> Materi 4 Graph & Dijkstra (Rafly):
+   `onCariRuteClicked()` (Baris 1993) memanggil `peta_.cariRute()` di
+   wisata_model.cpp (Baris 130-242), lalu hasilnya dirender oleh
+   `perbaruiLabelHasilRute()` dan `renderGraph()`.
+================================================================================
