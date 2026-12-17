@@ -2,6 +2,17 @@
 
 Aplikasi desktop Qt Widgets C++17 untuk eksplorasi **57 destinasi wisata Indonesia** (hasil penggabungan dataset Nusantara & Sumatera Utara/Medan), pengurutan (Selection Sort), pencarian real-time (Linear Search) yang terhubung ke visualisasi graph, pencarian rute terpendek (Graph + Dijkstra + Priority Queue + Stack), pengelompokan kategori (Tree), daftar berantai (Linked List), antrean kunjungan (FIFO Queue), serta toggle Dark Mode / Light Mode.
 
+## Keanggotaan
+
+| No | Nama | NIM |
+|:---|:---|:---:|
+| 1 |Rafly Anthony Chaniago| 251401018 |
+| 2 |Admaja Janias Nadhif Lahagu | 251401090 |
+| 3 |Salim Ar-Rayyan Thirza | 251401117 |
+| 4 |Muhammad Naufal| 251401108|
+| 5 |Muhammad Sandi | 251401144 |
+
+
 ## Fitur Utama
 
 - **57 Data Destinasi Wisata & 72 Jalur Graph Terhubung** (`muatDataAwal()`): tersinkronisasi penuh ke `tableWisata`, `LinkedListWisata`, `TreeKategori`, `QueueWisata`, `comboAsal`, `comboTujuan`, dan `QGraphicsView`.
@@ -21,27 +32,12 @@ Aplikasi desktop Qt Widgets C++17 untuk eksplorasi **57 destinasi wisata Indones
 - `main.cpp` — Titik masuk aplikasi (`QApplication`).
 - `CMakeLists.txt` — Konfigurasi build CMake untuk Qt 6 (`Qt6::Core`, `Qt6::Widgets`).
 
-## Cara Build & Run
+## LINKS untuk video dan barang
 
-### 1. Menggunakan CMake (Command Line)
+Video : <a href="null"> Youtube </a>
 
-```powershell
-# Masuk ke folder project
-cd D:\CodeTOO\QT
+File : <a href="https://drive.google.com/drive/folders/1d8FOpffJhWuUHmqqvadK1xS4vRccJfxS?usp=sharing"> Google Drive </a>
 
-# Konfigurasi CMake (sesuaikan CMAKE_PREFIX_PATH dengan lokasi Qt 6 Anda)
-cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="C:/Qt/6.12.1/mingw_64"
 
-# Build project
-cmake --build build
 
-# Jalankan aplikasi
-.\build\Parawisata_Strukdat.exe
-```
 
-### 2. Menggunakan Qt Creator
-
-1. Buka Qt Creator, pilih **File > Open File or Project...**.
-2. Pilih `D:\CodeTOO\QT\CMakeLists.txt`.
-3. Pilih Kit **Qt 6** yang tersedia, lalu klik **Configure Project**.
-4. Tekan **Build** (`Ctrl+B`) dan **Run** (`Ctrl+R`).
