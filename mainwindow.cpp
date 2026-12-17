@@ -22,8 +22,8 @@
 
 namespace {
 
-constexpr double kSceneWidth = 1500.0;
-constexpr double kSceneHeight = 900.0;
+constexpr double kSceneWidth = 1740.0;
+constexpr double kSceneHeight = 1010.0;
 
 std::pair<std::string, std::string> buatKunciSisi(const std::string& a, const std::string& b) {
     const std::string ka = hurufKecil(a);
@@ -87,7 +87,7 @@ MainWindow::~MainWindow() {
 void MainWindow::muatDataAwal() {
     peta_.bersihkan();
     koordinatNode_.clear();
-    labelDiAtas_.clear();
+    arahLabel_.clear();
     nodeSorotan_.clear();
 
     // 30 data tempat wisata (10 data utama laporan + 20 destinasi tambahan Indonesia)
@@ -171,62 +171,79 @@ void MainWindow::muatDataAwal() {
     peta_.tambahJalan("Pantai Kuta", "Pantai Pandawa", 18);
     peta_.tambahJalan("Pantai Pandawa", "Ubud Monkey Forest", 36);
 
-    // Tata letak 30 node pada kanvas 1500x900 (terstruktur per wilayah agar rapi & bebas tabrakan label)
+    // Tata letak 30 node pada kanvas 1740x1010 (terstruktur per wilayah agar minim tumpang-tindih)
     // Wilayah Sumatera
-    koordinatNode_[hurufKecil("Bukit Lawang")] = QPointF(110, 115);
-    koordinatNode_[hurufKecil("Istana Maimun")] = QPointF(265, 85);
-    koordinatNode_[hurufKecil("Lembah Harau")] = QPointF(425, 110);
-    koordinatNode_[hurufKecil("Danau Toba")] = QPointF(140, 245);
-    koordinatNode_[hurufKecil("Ngarai Sianok")] = QPointF(295, 255);
-    koordinatNode_[hurufKecil("Jam Gadang")] = QPointF(435, 215);
-    koordinatNode_[hurufKecil("Jembatan Ampera")] = QPointF(450, 345);
+    koordinatNode_[hurufKecil("Bukit Lawang")] = QPointF(130, 120);
+    koordinatNode_[hurufKecil("Istana Maimun")] = QPointF(320, 95);
+    koordinatNode_[hurufKecil("Lembah Harau")] = QPointF(520, 120);
+    koordinatNode_[hurufKecil("Danau Toba")] = QPointF(145, 290);
+    koordinatNode_[hurufKecil("Ngarai Sianok")] = QPointF(335, 305);
+    koordinatNode_[hurufKecil("Jam Gadang")] = QPointF(535, 255);
+    koordinatNode_[hurufKecil("Jembatan Ampera")] = QPointF(535, 410);
 
-    // Wilayah Jabodetabek & Jawa Barat
-    koordinatNode_[hurufKecil("Kota Tua Jakarta")] = QPointF(620, 120);
-    koordinatNode_[hurufKecil("Dufan")] = QPointF(785, 90);
-    koordinatNode_[hurufKecil("Monas")] = QPointF(710, 210);
-    koordinatNode_[hurufKecil("Taman Mini Indonesia")] = QPointF(880, 195);
-    koordinatNode_[hurufKecil("ICE BSD")] = QPointF(615, 325);
-    koordinatNode_[hurufKecil("Puncak Bogor")] = QPointF(840, 315);
-    koordinatNode_[hurufKecil("Tangkuban Perahu")] = QPointF(1030, 225);
-    koordinatNode_[hurufKecil("Gedung Sate")] = QPointF(1085, 340);
-    koordinatNode_[hurufKecil("Taman Safari")] = QPointF(760, 445);
-    koordinatNode_[hurufKecil("Kawah Putih")] = QPointF(945, 455);
+    // Wilayah Jabodetabek & Jawa Barat (ruang kanan-atas dibiarkan lapang untuk Legenda)
+    koordinatNode_[hurufKecil("Kota Tua Jakarta")] = QPointF(735, 115);
+    koordinatNode_[hurufKecil("Dufan")] = QPointF(950, 95);
+    koordinatNode_[hurufKecil("Monas")] = QPointF(895, 235);
+    koordinatNode_[hurufKecil("Taman Mini Indonesia")] = QPointF(1120, 210);
+    koordinatNode_[hurufKecil("ICE BSD")] = QPointF(695, 330);
+    koordinatNode_[hurufKecil("Puncak Bogor")] = QPointF(1010, 345);
+    koordinatNode_[hurufKecil("Tangkuban Perahu")] = QPointF(1225, 265);
+    koordinatNode_[hurufKecil("Gedung Sate")] = QPointF(1275, 405);
+    koordinatNode_[hurufKecil("Taman Safari")] = QPointF(870, 485);
+    koordinatNode_[hurufKecil("Kawah Putih")] = QPointF(1100, 495);
 
     // Wilayah DIY & Jawa Tengah
-    koordinatNode_[hurufKecil("Museum Benteng Vredeburg")] = QPointF(155, 485);
-    koordinatNode_[hurufKecil("Candi Prambanan")] = QPointF(330, 435);
-    koordinatNode_[hurufKecil("Candi Borobudur")] = QPointF(495, 455);
-    koordinatNode_[hurufKecil("Keraton Yogyakarta")] = QPointF(130, 645);
-    koordinatNode_[hurufKecil("Malioboro")] = QPointF(310, 645);
-    koordinatNode_[hurufKecil("Pantai Parangtritis")] = QPointF(215, 795);
+    koordinatNode_[hurufKecil("Museum Benteng Vredeburg")] = QPointF(185, 555);
+    koordinatNode_[hurufKecil("Candi Prambanan")] = QPointF(385, 505);
+    koordinatNode_[hurufKecil("Candi Borobudur")] = QPointF(565, 525);
+    koordinatNode_[hurufKecil("Keraton Yogyakarta")] = QPointF(205, 735);
+    koordinatNode_[hurufKecil("Malioboro")] = QPointF(390, 735);
+    koordinatNode_[hurufKecil("Pantai Parangtritis")] = QPointF(285, 910);
 
     // Wilayah Jawa Timur & Bali
-    koordinatNode_[hurufKecil("Jatim Park 2")] = QPointF(775, 625);
-    koordinatNode_[hurufKecil("Gunung Bromo")] = QPointF(965, 595);
-    koordinatNode_[hurufKecil("Kawah Ijen")] = QPointF(1135, 635);
-    koordinatNode_[hurufKecil("Tanah Lot")] = QPointF(1285, 585);
-    koordinatNode_[hurufKecil("Ubud Monkey Forest")] = QPointF(1380, 705);
-    koordinatNode_[hurufKecil("Pantai Kuta")] = QPointF(1120, 795);
-    koordinatNode_[hurufKecil("Pantai Pandawa")] = QPointF(1295, 825);
+    koordinatNode_[hurufKecil("Jatim Park 2")] = QPointF(895, 705);
+    koordinatNode_[hurufKecil("Gunung Bromo")] = QPointF(1115, 675);
+    koordinatNode_[hurufKecil("Kawah Ijen")] = QPointF(1315, 725);
+    koordinatNode_[hurufKecil("Tanah Lot")] = QPointF(1490, 655);
+    koordinatNode_[hurufKecil("Ubud Monkey Forest")] = QPointF(1555, 790);
+    koordinatNode_[hurufKecil("Pantai Kuta")] = QPointF(1290, 900);
+    koordinatNode_[hurufKecil("Pantai Pandawa")] = QPointF(1485, 925);
 
-    labelDiAtas_[hurufKecil("Bukit Lawang")] = true;
-    labelDiAtas_[hurufKecil("Istana Maimun")] = true;
-    labelDiAtas_[hurufKecil("Lembah Harau")] = true;
-    labelDiAtas_[hurufKecil("Jam Gadang")] = true;
-    labelDiAtas_[hurufKecil("Kota Tua Jakarta")] = true;
-    labelDiAtas_[hurufKecil("Dufan")] = true;
-    labelDiAtas_[hurufKecil("Taman Mini Indonesia")] = true;
-    labelDiAtas_[hurufKecil("Puncak Bogor")] = true;
-    labelDiAtas_[hurufKecil("Tangkuban Perahu")] = true;
-    labelDiAtas_[hurufKecil("Gedung Sate")] = true;
-    labelDiAtas_[hurufKecil("Museum Benteng Vredeburg")] = true;
-    labelDiAtas_[hurufKecil("Candi Prambanan")] = true;
-    labelDiAtas_[hurufKecil("Candi Borobudur")] = true;
-    labelDiAtas_[hurufKecil("Jatim Park 2")] = true;
-    labelDiAtas_[hurufKecil("Gunung Bromo")] = true;
-    labelDiAtas_[hurufKecil("Kawah Ijen")] = true;
-    labelDiAtas_[hurufKecil("Tanah Lot")] = true;
+    // Arah penempatan label nama agar tidak menabrak garis/sisi terdekat
+    arahLabel_[hurufKecil("Bukit Lawang")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Istana Maimun")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Lembah Harau")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Danau Toba")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Ngarai Sianok")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Jam Gadang")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Jembatan Ampera")] = ArahLabel::Kiri;
+
+    arahLabel_[hurufKecil("Kota Tua Jakarta")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Dufan")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Monas")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Taman Mini Indonesia")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("ICE BSD")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("Puncak Bogor")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Tangkuban Perahu")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Gedung Sate")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Taman Safari")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Kawah Putih")] = ArahLabel::Bawah;
+
+    arahLabel_[hurufKecil("Museum Benteng Vredeburg")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Candi Prambanan")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Candi Borobudur")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Keraton Yogyakarta")] = ArahLabel::Kiri;
+    arahLabel_[hurufKecil("Malioboro")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Pantai Parangtritis")] = ArahLabel::Bawah;
+
+    arahLabel_[hurufKecil("Jatim Park 2")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Gunung Bromo")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Kawah Ijen")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Tanah Lot")] = ArahLabel::Atas;
+    arahLabel_[hurufKecil("Ubud Monkey Forest")] = ArahLabel::Kanan;
+    arahLabel_[hurufKecil("Pantai Kuta")] = ArahLabel::Bawah;
+    arahLabel_[hurufKecil("Pantai Pandawa")] = ArahLabel::Bawah;
 
     daftarWisataTampil_ = daftarWisata_;
 }
@@ -264,6 +281,14 @@ void MainWindow::aturTampilan() {
     ui->btnZoomOut->setFixedSize(32, 28);
     ui->btnZoomFit->setFixedSize(48, 28);
     ui->btnTheme->setMinimumWidth(116);
+
+    // Konfigurasi legenda peta di pojok kanan atas area graph
+    ui->frameLegenda->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+    ui->frameLegenda->raise();
+    ui->dotLegRute->setFixedSize(10, 10);
+    ui->dotLegTujuan->setFixedSize(10, 10);
+    ui->dotLegCari->setFixedSize(10, 10);
+    ui->dotLegNormal->setFixedSize(10, 10);
 }
 
 void MainWindow::terapkanTema() {
@@ -482,6 +507,42 @@ void MainWindow::terapkanTema() {
                 background: none;
                 width: 0px;
             }
+            QFrame#frameLegenda {
+                background-color: rgba(15, 23, 42, 228);
+                border: 1px solid #334155;
+                border-radius: 8px;
+                margin: 10px;
+            }
+            QLabel#labelJudulLegenda {
+                font-size: 9pt;
+                font-weight: 700;
+                color: #F8FAFC;
+                padding-bottom: 2px;
+            }
+            QLabel#textLegRute, QLabel#textLegTujuan, QLabel#textLegCari, QLabel#textLegNormal {
+                font-size: 8.5pt;
+                color: #CBD5E1;
+            }
+            QLabel#dotLegRute {
+                background-color: #38BDF8;
+                border: 1px solid #E0F2FE;
+                border-radius: 5px;
+            }
+            QLabel#dotLegTujuan {
+                background-color: #10B981;
+                border: 1px solid #D1FAE5;
+                border-radius: 5px;
+            }
+            QLabel#dotLegCari {
+                background-color: #F59E0B;
+                border: 1px solid #FEF3C7;
+                border-radius: 5px;
+            }
+            QLabel#dotLegNormal {
+                background-color: #64748B;
+                border: 1px solid #94A3B8;
+                border-radius: 5px;
+            }
         )");
     } else {
         ui->btnTheme->setText("Dark Mode");
@@ -698,6 +759,42 @@ void MainWindow::terapkanTema() {
             QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
                 background: none;
                 width: 0px;
+            }
+            QFrame#frameLegenda {
+                background-color: rgba(255, 255, 255, 235);
+                border: 1px solid #CBD5E1;
+                border-radius: 8px;
+                margin: 10px;
+            }
+            QLabel#labelJudulLegenda {
+                font-size: 9pt;
+                font-weight: 700;
+                color: #0F172A;
+                padding-bottom: 2px;
+            }
+            QLabel#textLegRute, QLabel#textLegTujuan, QLabel#textLegCari, QLabel#textLegNormal {
+                font-size: 8.5pt;
+                color: #334155;
+            }
+            QLabel#dotLegRute {
+                background-color: #0284C7;
+                border: 1px solid #FFFFFF;
+                border-radius: 5px;
+            }
+            QLabel#dotLegTujuan {
+                background-color: #10B981;
+                border: 1px solid #FFFFFF;
+                border-radius: 5px;
+            }
+            QLabel#dotLegCari {
+                background-color: #F59E0B;
+                border: 1px solid #FFFFFF;
+                border-radius: 5px;
+            }
+            QLabel#dotLegNormal {
+                background-color: #94A3B8;
+                border: 1px solid #64748B;
+                border-radius: 5px;
             }
         )");
     }
@@ -921,8 +1018,120 @@ void MainWindow::renderGraph() {
     const QColor warnaPillBorderCari = isDarkMode_ ? QColor("#FBBF24") : QColor("#F59E0B");
     const QColor warnaPillTeksCari = isDarkMode_ ? QColor("#FDE68A") : QColor("#B45309");
 
-    const QFont fontJarak("Segoe UI", 8, QFont::Medium);
-    const QFont fontJarakAktif("Segoe UI", 8, QFont::Bold);
+    const QFont fontJarak("Segoe UI", 8.5, QFont::Medium);
+    const QFont fontJarakAktif("Segoe UI", 8.5, QFont::Bold);
+    const QFont fontNode("Segoe UI", 9, QFont::Medium);
+    const QFont fontNodeAktif("Segoe UI", 9, QFont::Bold);
+
+    // Pra-hitung kotak node & label node agar pill jarak tidak menumpuk di atas node/label
+    struct InfoLabelNode {
+        QRectF rectKotak;
+        QPointF posTeks;
+        qreal radius = 12.5;
+        bool aktif = false;
+        bool cocokCari = false;
+        bool dalamRute = false;
+        bool adalahAsal = false;
+        bool adalahTujuan = false;
+    };
+
+    std::unordered_map<std::string, InfoLabelNode> infoNodeMap;
+    std::vector<QRectF> areaTerpakai;
+    areaTerpakai.reserve(semuaLokasi.size() * 2 + semuaJalan.size());
+
+    for (const std::string& nama : semuaLokasi) {
+        const std::string key = hurufKecil(nama);
+        const QPointF pusat = posisiNodeAktif_[key];
+
+        InfoLabelNode info;
+        info.adalahAsal = (key == keyAsalRute);
+        info.adalahTujuan = (key == keyTujuanRute);
+        info.dalamRute = (nodeRute.count(key) > 0);
+        info.cocokCari = (nodeSorotan_.count(key) > 0);
+        info.aktif = info.dalamRute || info.cocokCari;
+        info.radius = (info.cocokCari || info.dalamRute) ? 15.5 : 12.5;
+
+        const QString namaQt = QString::fromStdString(nama);
+        const QFont& fNode = info.aktif ? fontNodeAktif : fontNode;
+        const QFontMetricsF fmNode(fNode);
+        const QRectF teksRect = fmNode.boundingRect(namaQt);
+
+        ArahLabel arah = ArahLabel::Bawah;
+        auto itArah = arahLabel_.find(key);
+        if (itArah != arahLabel_.end()) {
+            arah = itArah->second;
+        }
+
+        qreal labelX = pusat.x() - teksRect.width() / 2.0;
+        qreal labelY = pusat.y() + info.radius + 6.0;
+
+        switch (arah) {
+        case ArahLabel::Atas:
+            labelX = pusat.x() - teksRect.width() / 2.0;
+            labelY = pusat.y() - info.radius - teksRect.height() - 7.0;
+            break;
+        case ArahLabel::Bawah:
+            labelX = pusat.x() - teksRect.width() / 2.0;
+            labelY = pusat.y() + info.radius + 6.0;
+            break;
+        case ArahLabel::Kiri:
+            labelX = pusat.x() - info.radius - teksRect.width() - 12.0;
+            labelY = pusat.y() - teksRect.height() / 2.0;
+            break;
+        case ArahLabel::Kanan:
+            labelX = pusat.x() + info.radius + 12.0;
+            labelY = pusat.y() - teksRect.height() / 2.0;
+            break;
+        }
+
+        info.posTeks = QPointF(labelX, labelY);
+        info.rectKotak = QRectF(labelX - 5.0, labelY - 1.5, teksRect.width() + 10.0, teksRect.height() + 3.0);
+        infoNodeMap.emplace(key, info);
+
+        const qreal rPad = info.radius + 8.0;
+        areaTerpakai.emplace_back(pusat.x() - rPad, pusat.y() - rPad, rPad * 2.0, rPad * 2.0);
+        areaTerpakai.push_back(info.rectKotak.adjusted(-4.0, -3.0, 4.0, 3.0));
+    }
+
+    auto cariRectPillBebas = [&](const QPointF& p1, const QPointF& p2, qreal boxW, qreal boxH) {
+        const qreal dx = p2.x() - p1.x();
+        const qreal dy = p2.y() - p1.y();
+        const qreal panjang = std::hypot(dx, dy);
+        const QPointF normal = (panjang > 1e-3) ? QPointF(-dy / panjang, dx / panjang) : QPointF(0.0, -1.0);
+
+        const double kandidatT[] = {0.50, 0.40, 0.60, 0.32, 0.68, 0.24, 0.76};
+        const double kandidatOffset[] = {0.0, 14.0, -14.0, 26.0, -26.0};
+
+        QRectF terbaik;
+        double minSkorTumpang = 1e18;
+
+        for (const double off : kandidatOffset) {
+            for (const double t : kandidatT) {
+                const QPointF titik(p1.x() + dx * t + normal.x() * off,
+                                    p1.y() + dy * t + normal.y() * off);
+                const QRectF kandidat(titik.x() - boxW / 2.0, titik.y() - boxH / 2.0, boxW, boxH);
+
+                double skorTumpang = 0.0;
+                for (const QRectF& terpakai : areaTerpakai) {
+                    if (kandidat.intersects(terpakai)) {
+                        const QRectF irisan = kandidat.intersected(terpakai);
+                        skorTumpang += irisan.width() * irisan.height();
+                    }
+                }
+                if (skorTumpang <= 0.1) {
+                    areaTerpakai.push_back(kandidat.adjusted(-3.0, -2.0, 3.0, 2.0));
+                    return kandidat;
+                }
+                if (skorTumpang < minSkorTumpang) {
+                    minSkorTumpang = skorTumpang;
+                    terbaik = kandidat;
+                }
+            }
+        }
+
+        areaTerpakai.push_back(terbaik.adjusted(-3.0, -2.0, 3.0, 2.0));
+        return terbaik;
+    };
 
     enum class StatusSisi { Normal, Cari, Rute };
 
@@ -949,7 +1158,6 @@ void MainWindow::renderGraph() {
         const bool disorotRute = (status == StatusSisi::Rute);
         const bool aktif = disorotCari || disorotRute;
 
-        // Jika rute aktif dan node ujungnya juga cocok pencarian, prioritaskan highlight pencarian pada sisi cari
         if (disorotRute) {
             auto* glowLine = scenePeta_->addLine(
                 QLineF(p1, p2),
@@ -982,16 +1190,16 @@ void MainWindow::renderGraph() {
             line->setZValue(0.5);
         }
 
-        const QPointF tengah((p1.x() + p2.x()) / 2.0, (p1.y() + p2.y()) / 2.0);
         const QString labelJarak = QString("%1 km").arg(jalan.jarak);
         const QFont& fontDipakai = aktif ? fontJarakAktif : fontJarak;
         const QFontMetricsF fm(fontDipakai);
         const QRectF teksRect = fm.boundingRect(labelJarak);
 
-        const qreal padX = 5.0;
+        const qreal padX = 6.0;
         const qreal padY = 2.0;
         const qreal boxW = teksRect.width() + padX * 2.0;
         const qreal boxH = teksRect.height() + padY * 2.0;
+        const QRectF pillRect = cariRectPillBebas(p1, p2, boxW, boxH);
 
         const QColor& bgPill = disorotCari ? warnaPillBgCari : (disorotRute ? warnaPillBgRute : warnaPillBgNormal);
         const QColor& bdPill = disorotCari ? warnaPillBorderCari : (disorotRute ? warnaPillBorderRute : warnaPillBorderNormal);
@@ -999,10 +1207,7 @@ void MainWindow::renderGraph() {
 
         const qreal zPill = disorotCari ? 3.2 : (disorotRute ? 3.0 : 1.0);
         auto* pill = scenePeta_->addRect(
-            tengah.x() - boxW / 2.0,
-            tengah.y() - boxH / 2.0,
-            boxW,
-            boxH,
+            pillRect,
             QPen(bdPill, 1.0),
             QBrush(bgPill)
         );
@@ -1010,12 +1215,13 @@ void MainWindow::renderGraph() {
 
         auto* teksItem = scenePeta_->addSimpleText(labelJarak, fontDipakai);
         teksItem->setBrush(QBrush(txPill));
-        teksItem->setPos(tengah.x() - teksRect.width() / 2.0, tengah.y() - teksRect.height() / 2.0 - 1.0);
+        teksItem->setPos(pillRect.center().x() - teksRect.width() / 2.0,
+                         pillRect.center().y() - teksRect.height() / 2.0 - 1.0);
         teksItem->setZValue(zPill + 0.3);
     };
 
-    // Urutan render sisi: Normal -> Rute -> Sorotan Pencarian
-    for (const StatusSisi targetStatus : {StatusSisi::Normal, StatusSisi::Rute, StatusSisi::Cari}) {
+    // Urutan render sisi: Cari & Rute ditempatkan pill-nya lebih dulu agar selalu mendapat posisi paling bersih
+    for (const StatusSisi targetStatus : {StatusSisi::Cari, StatusSisi::Rute, StatusSisi::Normal}) {
         for (const JalanWisata& jalan : semuaJalan) {
             if (tentukanStatusSisi(jalan) == targetStatus) {
                 gambarSatuJalan(jalan, targetStatus);
@@ -1024,20 +1230,17 @@ void MainWindow::renderGraph() {
     }
 
     // Render seluruh simpul lokasi wisata
-    const QFont fontNode("Segoe UI", 8, QFont::Medium);
-    const QFont fontNodeAktif("Segoe UI", 8, QFont::Bold);
-
     for (const std::string& nama : semuaLokasi) {
         const std::string key = hurufKecil(nama);
         const QPointF pusat = posisiNodeAktif_[key];
+        const InfoLabelNode& info = infoNodeMap.at(key);
 
-        const bool adalahAsal = (key == keyAsalRute);
-        const bool adalahTujuan = (key == keyTujuanRute);
-        const bool dalamRute = (nodeRute.count(key) > 0);
-        const bool cocokCari = (nodeSorotan_.count(key) > 0);
-        const bool aktif = dalamRute || cocokCari;
-
-        const qreal radius = (cocokCari || dalamRute) ? 15.5 : 12.5;
+        const bool adalahAsal = info.adalahAsal;
+        const bool adalahTujuan = info.adalahTujuan;
+        const bool dalamRute = info.dalamRute;
+        const bool cocokCari = info.cocokCari;
+        const bool aktif = info.aktif;
+        const qreal radius = info.radius;
 
         if (cocokCari) {
             auto* haloCari = scenePeta_->addEllipse(
@@ -1075,11 +1278,11 @@ void MainWindow::renderGraph() {
         }
 
         if (cocokCari && !dalamRute) {
-            warnaIsi = isDarkMode_ ? QColor("#F59E0B") : QColor("#F59E0B");
+            warnaIsi = QColor("#F59E0B");
             warnaTepi = QColor("#FFFFFF");
             warnaTitik = QColor("#FFFFFF");
         } else if (adalahTujuan) {
-            warnaIsi = isDarkMode_ ? QColor("#10B981") : QColor("#10B981");
+            warnaIsi = QColor("#10B981");
             warnaTepi = cocokCari ? warnaGarisCari : QColor("#FFFFFF");
             warnaTitik = QColor("#FFFFFF");
         } else if (adalahAsal) {
@@ -1115,16 +1318,8 @@ void MainWindow::renderGraph() {
 
         const QString namaQt = QString::fromStdString(nama);
         const QFont& fNode = aktif ? fontNodeAktif : fontNode;
-        const QFontMetricsF fmNode(fNode);
-        const QRectF labelRect = fmNode.boundingRect(namaQt);
 
-        const bool diAtas = (labelDiAtas_.find(key) != labelDiAtas_.end() && labelDiAtas_.at(key));
-        const qreal labelY = diAtas
-            ? (pusat.y() - radius - labelRect.height() - 6.0)
-            : (pusat.y() + radius + 5.0);
-        const qreal labelX = pusat.x() - labelRect.width() / 2.0;
-
-        QColor bgLabel = isDarkMode_ ? QColor(15, 23, 42, 225) : QColor(255, 255, 255, 230);
+        QColor bgLabel = isDarkMode_ ? QColor(15, 23, 42, 230) : QColor(255, 255, 255, 235);
         QColor borderLabel = Qt::transparent;
         QColor teksLabel = isDarkMode_
             ? (aktif ? QColor("#F8FAFC") : QColor("#94A3B8"))
@@ -1139,10 +1334,7 @@ void MainWindow::renderGraph() {
         }
 
         auto* latarLabel = scenePeta_->addRect(
-            labelX - 5.0,
-            labelY - 1.5,
-            labelRect.width() + 10.0,
-            labelRect.height() + 3.0,
+            info.rectKotak,
             cocokCari ? QPen(borderLabel, 1.2) : QPen(Qt::NoPen),
             QBrush(bgLabel)
         );
@@ -1150,7 +1342,7 @@ void MainWindow::renderGraph() {
 
         auto* teksNode = scenePeta_->addSimpleText(namaQt, fNode);
         teksNode->setBrush(QBrush(teksLabel));
-        teksNode->setPos(labelX, labelY);
+        teksNode->setPos(info.posTeks);
         teksNode->setZValue(cocokCari ? 5.8 : 5.5);
     }
 

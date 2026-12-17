@@ -41,6 +41,13 @@ private slots:
     void onTableRowDoubleClicked(int row, int column);
 
 private:
+    enum class ArahLabel {
+        Atas,
+        Bawah,
+        Kiri,
+        Kanan
+    };
+
     void muatDataAwal();
     void aturTampilan();
     void terapkanTema();
@@ -68,7 +75,7 @@ private:
     std::set<std::string> nodeSorotan_;
     std::unordered_map<std::string, QPointF> koordinatNode_;
     std::unordered_map<std::string, QPointF> posisiNodeAktif_;
-    std::unordered_map<std::string, bool> labelDiAtas_;
+    std::unordered_map<std::string, ArahLabel> arahLabel_;
 };
 
 #endif // MAINWINDOW_H
